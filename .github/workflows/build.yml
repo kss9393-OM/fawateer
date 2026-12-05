@@ -1,10 +1,12 @@
-name: بناء فواتيري (APK + Setup.exe)
+name: بناء ونشر فواتيري
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  BUILD: ${{ github.run_number }}
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -14,15 +16,17 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - name: تثبيت الحزم ومزامنة Capacitor
-        working-directory: mobile
-        run: npm ci && npx cap sync android
+      - name: تثبيت الحزم وبناء الواجهة ومزامنة Capacitor
+        run: |
+          cd mobile && npm ci && cd ..
+          python3 web/build.py
+          cd mobile && npx cap sync android
       - name: بناء APK موقَّع
         working-directory: mobile/android
         run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
-      - run: mv mobile/android/app/build/outputs/apk/release/app-release.apk Fawateer-${{ github.run_number }}.apk
+      - run: mv mobile/android/app/build/outputs/apk/release/app-release.apk Fawateer.apk
       - uses: actions/upload-artifact@v4
-        with: { name: android-apk, path: "Fawateer-*.apk" }
+        with: { name: android-apk, path: Fawateer.apk }
   windows:
     runs-on: windows-latest
     steps:
@@ -30,24 +34,63 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: بناء مثبّت وندوز
-        working-directory: desktop
         shell: bash
-        run: npm ci && npx electron-builder --win nsis --x64 --publish never "-c.win.signAndEditExecutable=true"
+        run: |
+          python web/build.py
+          cd desktop && npm ci && npx electron-builder --win nsis --x64 --publish never "-c.win.signAndEditExecutable=true"
+          mv dist/Fawateer-Setup-*.exe dist/Fawateer-Setup.exe
       - uses: actions/upload-artifact@v4
-        with: { name: windows-setup, path: "desktop/dist/*.exe" }
+        with: { name: windows-setup, path: desktop/dist/Fawateer-Setup.exe }
   release:
     needs: [android, windows]
     runs-on: ubuntu-latest
+    env:
+      UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
-      - uses: softprops/action-gh-release@v2
+      - name: بناء ملف الواجهة للتحديث
+        run: python3 web/build.py
+      - name: إصدار خاص في هذا المستودع
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.${{ github.run_number }}
-          name: فواتيري 1.3 (بناء ${{ github.run_number }})
-          body: |
-            - **Fawateer-Setup.exe**: برنامج وندوز، يُثبَّت بالنقر المزدوج.
-            - **Fawateer.apk**: تطبيق أندرويد، يُثبَّت على الهاتف (اسمح بالتثبيت من مصادر غير معروفة).
+          tag_name: v1.4.${{ github.run_number }}
+          name: فواتيري (بناء ${{ github.run_number }})
           files: |
-            out/*.apk
-            out/*.exe
+            out/Fawateer.apk
+            out/Fawateer-Setup.exe
+      - name: تنبيه عند غياب رمز النشر
+        if: env.UPDATES_TOKEN == ''
+        run: echo "::warning::لم يُضبط السر UPDATES_TOKEN، فلن تصل التحديثات تلقائياً إلى التطبيقين."
+      - name: إصدار عام في مستودع التحديثات
+        if: env.UPDATES_TOKEN != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: kss9393-OM/fawateer-updates
+          token: ${{ secrets.UPDATES_TOKEN }}
+          tag_name: v1.4.${{ github.run_number }}
+          name: فواتيري (بناء ${{ github.run_number }})
+          files: |
+            out/Fawateer.apk
+            out/Fawateer-Setup.exe
+      - name: نشر ملف التحديث latest.json
+        if: env.UPDATES_TOKEN != ''
+        run: |
+          git clone "https://x-access-token:${UPDATES_TOKEN}@github.com/kss9393-OM/fawateer-updates.git" upd
+          git -C upd checkout -B main
+          cp web/dist/index.html upd/app.html
+          NOTES="$(git log -1 --pretty=%s)" python3 - <<'PY'
+          import json,os,re
+          b=int(os.environ['BUILD']);rel=f"https://github.com/kss9393-OM/fawateer-updates/releases/download/v1.4.{b}/"
+          dv=json.load(open('desktop/package.json'))['version']
+          vc=int(re.search(r'versionCode (\d+)',open('mobile/android/app/build.gradle').read()).group(1))
+          vn=re.search(r'versionName "([^"]+)"',open('mobile/android/app/build.gradle').read()).group(1)
+          from datetime import datetime,timezone
+          feed={"version":dv,"web":b,"date":datetime.now(timezone.utc).isoformat(),"notes":os.environ.get('NOTES',''),
+                "desktop":{"version":dv,"url":rel+"Fawateer-Setup.exe"},"android":{"versionCode":vc,"versionName":vn,"url":rel+"Fawateer.apk"}}
+          json.dump(feed,open('upd/latest.json','w'),ensure_ascii=False,indent=2)
+          open('upd/README.md','w').write("# تحديثات فواتيري\n\nملفات التحديث العامة لبرنامج فواتيري. تُنشر تلقائياً، فلا تعدّلها يدوياً.\n")
+          PY
+          cd upd && git config user.name "fawateer-bot" && git config user.email "bot@fawateer.local"
+          git add -A && git commit -m "بناء ${BUILD}" && git push origin main

@@ -1,8 +1,21 @@
 // فواتيري — برنامج وندوز: نافذة التطبيق + خادم مزامنة محلي للهاتف (كيبل USB أو Wi‑Fi)
 const {app,BrowserWindow,ipcMain,Menu,shell,dialog}=require('electron');
-const http=require('http'),os=require('os'),path=require('path');
+const http=require('http'),https=require('https'),os=require('os'),path=require('path'),fs=require('fs'),{spawn}=require('child_process');
 const PORT=47821,MAX_BODY=80*1024*1024;
-let win=null,seq=0,serverError='';const pending=new Map();
+let win=null,seq=0,serverError='',readyTimer=null;const pending=new Map();
+/* تحديث الواجهة دون إعادة تثبيت: نسخة أحدث تُحفظ في مجلد المستخدم وتُحمَّل بدل المدمجة */
+const BUNDLED=path.join(__dirname,'app','index.html');
+const otaDir=()=>path.join(app.getPath('userData'),'web'),OTA=()=>path.join(otaDir(),'index.html');
+const readBuild=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8')).build||0}catch(_){return 0}};
+const bundledBuild=()=>readBuild(path.join(__dirname,'app','build.json')),otaBuild=()=>readBuild(path.join(otaDir(),'build.json'));
+const entry=()=>(otaBuild()>bundledBuild()&&fs.existsSync(OTA()))?OTA():BUNDLED;
+function loadEntry(){const f=entry();win.loadFile(f);clearTimeout(readyTimer);
+ if(f!==BUNDLED)readyTimer=setTimeout(()=>{/* لم يعمل الإصدار المحدَّث: نعود للمدمج */try{fs.rmSync(otaDir(),{recursive:true,force:true})}catch(_){}win&&win.loadFile(BUNDLED)},25000)}
+function get(url,onProgress,redirects=6){return new Promise((res,rej)=>{const req=(url.startsWith('http:')?http:https).get(url,{headers:{'User-Agent':'Fawateer'},timeout:60000},r=>{
+ if(r.statusCode>=300&&r.statusCode<400&&r.headers.location){r.resume();if(!redirects)return rej(new Error('تحويلات كثيرة'));return res(get(new URL(r.headers.location,url).toString(),onProgress,redirects-1))}
+ if(r.statusCode!==200){r.resume();return rej(new Error('خطأ من الخادم '+r.statusCode))}
+ const total=+r.headers['content-length']||0;let got=0;const chunks=[];r.on('data',c=>{chunks.push(c);got+=c.length;if(onProgress&&total)onProgress(got/total)});r.on('end',()=>res(Buffer.concat(chunks)));r.on('error',rej)});
+ req.on('timeout',()=>req.destroy(new Error('انتهت مهلة الاتصال')));req.on('error',e=>rej(e.code==='ENOTFOUND'||e.code==='EAI_AGAIN'?new Error('لا يوجد اتصال بالإنترنت'):e))})}
 
 if(!app.requestSingleInstanceLock()){app.quit()}
 app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
@@ -16,13 +29,22 @@ function createWindow(){
  win=new BrowserWindow({width:1320,height:880,minWidth:380,minHeight:600,title:'فواتيري',backgroundColor:'#0f766e',icon:path.join(__dirname,'build','icon.png'),
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,spellcheck:false}});
  Menu.setApplicationMenu(null);
- win.loadFile(path.join(__dirname,'app','index.html'));
+ loadEntry();
  win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:/.test(url))shell.openExternal(url);return{action:'deny'}});
  win.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('file:')){e.preventDefault();shell.openExternal(url)}});
  win.webContents.session.on('will-download',(e,item)=>{item.setSaveDialogOptions({title:'حفظ الملف',defaultPath:path.join(app.getPath('documents'),item.getFilename())})});
  win.on('closed',()=>{win=null})}
 
 ipcMain.handle('net-info',()=>({hostname:os.hostname(),port:PORT,ips:ipv4s(),serverError,version:app.getVersion()}));
+ipcMain.on('app-ready',()=>clearTimeout(readyTimer));
+ipcMain.handle('app-html',()=>fs.readFileSync(entry(),'utf8'));
+ipcMain.handle('upd-check',async(e,url)=>JSON.parse((await get(url+'?t='+Date.now())).toString('utf8')));
+ipcMain.handle('upd-web',async(e,{url,build})=>{const buf=await get(url+'?t='+Date.now());const s=buf.toString('utf8');
+ if(!s.includes('FAWATEER_APP')||buf.length<100000)throw new Error('ملف التحديث غير صالح');fs.mkdirSync(otaDir(),{recursive:true});
+ fs.writeFileSync(OTA()+'.tmp',buf);fs.renameSync(OTA()+'.tmp',OTA());fs.writeFileSync(path.join(otaDir(),'build.json'),JSON.stringify({build}));setTimeout(loadEntry,300);return true});
+ipcMain.handle('upd-shell',async(e,{url})=>{const f=path.join(app.getPath('temp'),'Fawateer-Setup-update.exe');
+ const buf=await get(url,p=>win&&win.webContents.send('upd-progress',p));if(buf.length<5e6)throw new Error('ملف المثبّت غير صالح');fs.writeFileSync(f,buf);
+ spawn(f,[],{detached:true,stdio:'ignore'}).unref();setTimeout(()=>app.quit(),800);return true});
 ipcMain.on('api-res',(e,{id,res})=>{const p=pending.get(id);if(p){pending.delete(id);p(res)}});
 
 function startServer(){

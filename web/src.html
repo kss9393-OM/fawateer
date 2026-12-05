@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<meta name="fawateer-app" content="FAWATEER_APP">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>فواتيري — الفواتير والميزانيات والذمم</title>
@@ -276,7 +277,7 @@ const TEMPLATES={
 /* ================= التخزين المحلي ================= */
 const COLLS=['projects','budgetItems','vendors','invoices','receivables','pettyCash','users'];
 const STORES=[...COLLS,'images','tombstones','syncLog','meta'];
-const SECURE_KEYS=['appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt'];
+const SECURE_KEYS=['updFeed','otaPending','lastUpdCheck','autoUpdate','appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt'];
 const S={projects:[],budgetItems:[],vendors:[],invoices:[],receivables:[],pettyCash:[],users:[],syncLog:[],
  settings:{currency:'ر.ع',decimalPlaces:3,warningThresholdPercent:75,warrantyAlertDays:30,dueDateReminderDaysBefore:3,vatRate:5,
   currencies:[{code:'ر.ع',rate:1},{code:'USD',rate:0.3845},{code:'AED',rate:0.1047},{code:'SAR',rate:0.1025}],
@@ -532,6 +533,7 @@ function vHome(){
   <div class="hero-fig"><div class="l">المصروف الفعلي في ${AR_MONTHS[now.getMonth()]}</div><div class="big"><bdi dir="ltr">${fmt(monthSpent)}</bdi> <small>${esc(cur())}</small></div><div class="d">${dTxt}</div></div>
   <div class="qa"><button data-act="open" data-h="#/invform/new"><span class="ic">🧾</span>فاتورة</button><button data-act="open" data-h="#/invform/new?mode=quick"><span class="ic">⚡</span>إدخال سريع</button><button data-act="open" data-h="#/debtform/new"><span class="ic">🤲</span>دين للغير</button><button data-act="newProject"><span class="ic">📁</span>مشروع</button></div>
  </section>
+ ${UPD&&(UPD.webNew||UPD.shellNew)?`<div class="syncbar" data-act="updModal" style="background:var(--pri2);color:#0b5650;border-color:#bfe3dc">⬆️ يتوفر تحديث جديد للبرنامج (بناء ${num(UPD.f.web)}). اضغط للتحديث دون إعادة تثبيت<span style="margin-inline-start:auto">‹</span></div>`:''}
  <div class="kpis">
   <div class="kpi" data-act="open" data-h="#/projects"><div class="l"><span class="ico">📊</span>استهلاك الميزانيات</div><div class="v">${util==null?'—':Math.round(util)+'%'}</div>
    ${util==null?'<div class="d muted">لا توجد ميزانيات محددة</div>':`<div class="bar sm"><i class="${level(util)}" style="width:${Math.min(100,util)}%"></i></div><div class="d muted">${compact(totS)} من ${compact(totB)} ${esc(cur())}</div>`}</div>
@@ -1014,7 +1016,7 @@ function vSettings(){const s=S.settings;return{title:'الإعدادات وال�
  <div class="btns"><button class="btn sm" data-act="addCur">＋ عملة</button><button class="btn sm pri" data-act="saveCur">حفظ العملات</button></div></div>
  <div class="card"><h3>🔒 قفل الفترات المعتمدة</h3><div class="small muted" style="margin-top:-6px;margin-bottom:8px">تُمنع إضافة أو تعديل أو حذف أي فاتورة يقع تاريخها في هذا اليوم أو قبله، لحماية الفترات المعتمدة من التعديل العرضي.</div>
  <div class="row"><input type="date" id="st_lock" value="${esc(s.lockedUntil)}"><button class="btn pri" style="flex:none" data-act="saveLock">تطبيق</button>${s.lockedUntil?'<button class="btn" style="flex:none" data-act="clearLock">إلغاء القفل</button>':''}</div></div>
- ${usersCard()}<div class="card"><h3>🛡️ الأمان والخصوصية</h3>
+ ${updatesCard()}${usersCard()}<div class="card"><h3>🛡️ الأمان والخصوصية</h3>
  <div class="li" style="cursor:default"><div class="grow"><b>قفل التطبيق العام (PIN)</b><div class="small muted">يُطلب الرمز عند الفتح، وبعد دقيقة من مغادرة التطبيق.</div></div>${s.appPinHash?'<button class="btn sm" data-act="setPin" data-k="appPinHash">تغيير</button><button class="btn sm danger" data-act="rmPin" data-k="appPinHash">إلغاء</button>':'<button class="btn sm pri" data-act="setPin" data-k="appPinHash">تفعيل</button>'}</div>
  <div class="li" style="cursor:default"><div class="grow"><b>قفل خصوصية مستقل لقسم الديون</b><div class="small muted">رمز منفصل يحمي الديون ويخفي أرقامها في كل مكان حتى تفتحه.</div></div>${s.recPinHash?'<button class="btn sm" data-act="setPin" data-k="recPinHash">تغيير</button><button class="btn sm danger" data-act="rmPin" data-k="recPinHash">إلغاء</button>':'<button class="btn sm vio" data-act="setPin" data-k="recPinHash">تفعيل</button>'}</div>
  <label class="chk"><input type="checkbox" id="st_mask" ${s.maskReceivables?'checked':''}> إخفاء أرقام الديون في الشاشة الرئيسية (****)</label>
@@ -1351,7 +1353,7 @@ const ACT={
  rmPin:async el=>{const k=el.dataset.k;if(!await pinPrompt('أدخل الرمز الحالي للإلغاء',k,{vio:k==='recPinHash'}))return;S.settings[k]='';if(k==='recPinHash')S.settings.receivablesPrivacyLockEnabled=false;await saveSettings();toast('تم إلغاء الرمز');rerender()},
  lockNow:()=>{recUnlocked=false;if(S.settings.appPinHash)lockApp();else{toast('🔒 قُفل قسم الديون');render(true)}},
  enableNotify:async()=>{try{if(!('Notification' in window))return toast('الإشعارات غير مدعومة هنا');const p=await Notification.requestPermission();S.settings.notify=p==='granted';await saveSettings();toast(S.settings.notify?'✅ تم تفعيل الإشعارات':'لم يُسمح بالإشعارات');rerender()}catch(_){toast('الإشعارات غير مدعومة هنا')}},
- logout:()=>logout(),authCreate:()=>authCreate(),authLogin:()=>authLogin(),authQR:()=>showLoginQR(),authScan:()=>scanAndHandle(),scanQR:()=>scanAndHandle(),
+ logout:()=>logout(),updCheck:()=>checkUpdates(),updModal:()=>updateModal(),updWeb:()=>applyWebUpdate(),updShell:()=>applyShellUpdate(),authCreate:()=>authCreate(),authLogin:()=>authLogin(),authQR:()=>showLoginQR(),authScan:()=>scanAndHandle(),scanQR:()=>scanAndHandle(),
  syncNow:()=>syncNow(),pairPhone:()=>pairModal(),refreshNet:async()=>{NET=await window.fawateerDesktop.netInfo();rerender()},
  revokeDev:async el=>{if(!await ask('إلغاء ربط هذا الهاتف؟ لن يستطيع المزامنة حتى يُعاد ربطه بالباركود.',{ok:'إلغاء الربط',danger:true}))return;S.settings.devices=(S.settings.devices||[]).filter(d=>d.id!==el.dataset.id);await saveSettings();rerender()},
  unpair:async()=>{if(!await ask('إلغاء ربط الهاتف بالكمبيوتر؟ تبقى بياناتك على الهاتف.',{ok:'إلغاء الربط',danger:true}))return;S.settings.pairing=null;await saveSettings();rerender()},
@@ -1391,7 +1393,8 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.ex!=null){EX[t.dataset.ex]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.ex==='scope'||t.dataset.ex==='p'){if(t.dataset.ex==='p')EX.i='';renderExScope()}else updExInfo()}
  else if(t.id==='importFile'){handleImport(t.files[0]);t.value=''}
  else if(t.id==='an_p')renderItemsCompare();
- else if(t.id==='autoSync'){S.settings.autoSync=t.checked;await saveSettings()}});
+ else if(t.id==='autoSync'){S.settings.autoSync=t.checked;await saveSettings()}
+ else if(t.id==='autoUpd'){S.settings.autoUpdate=t.checked;await saveSettings()}});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 function maybeNotify(){try{if(!S.settings.notify||!('Notification' in window)||Notification.permission!=='granted'||S.settings.lastNotifyDate===today())return;
  const d=dueSoonRecs().length,w=expiringWarranties().length,r=live('invoices').filter(needsRev).length;if(!d&&!w&&!r)return;
@@ -1498,7 +1501,8 @@ async function syncNow({silent=false}={}){const pr=S.settings.pairing;if(!pr){if
   for(let i=0;i<want.length;i++){setSyncUI(`تنزيل الصور ${i+1}/${want.length}`);const im=await apiFetch(host,pr.port,'/api/img?name='+encodeURIComponent(want[i]),{token:pr.token,timeout:90000});await persistImage(want[i],b64ToBlob(im.b64,mimeOf(want[i])));down++}
   pr.lastSync=nowISO();if(j.pcName)pr.pcName=j.pcName;S.settings.lastSyncAt=pr.lastSync;await saveSettings();
   await addLog('sync',pr.pcName||'الكمبيوتر',`مزامنة: ${c.n} جديد، ${c.u} محدَّث، ${c.d} حذف · صور ↑${up} ↓${down}`);
-  if(!silent||c.n+c.u+c.d)toast(`✅ تمت المزامنة: ${c.n+c.u+c.d} تغيير وصلت، و${up+down} صورة`);if(USER)rerender()}
+  if(!silent||c.n+c.u+c.d)toast(`✅ تمت المزامنة: ${c.n+c.u+c.d} تغيير وصلت، و${up+down} صورة`);if(USER)rerender();
+  if(j.pcBuild>APP_BUILD)setTimeout(()=>offerPcUpdate(host,pr,j.pcBuild),800)}
  catch(e){if(e.status===401){S.settings.pairing=null;await saveSettings();toast('أُلغي ربط هذا الهاتف من الكمبيوتر. أعد الربط بالباركود.');rerender()}else if(!silent)toast('⚠️ '+e.message);else console.warn(e)}
  finally{SYNCING=false;setSyncUI('')}}
 
@@ -1519,9 +1523,10 @@ async function apiHandle(req){const u=new URL(req.path,'http://x');const p=u.pat
   devOk.lastSync=nowISO();if(body.deviceName)devOk.name=String(body.deviceName).slice(0,60);S.settings.lastSyncAt=devOk.lastSync;await saveSettings();
   await addLog('sync',devOk.name,`مزامنة مع الهاتف: ${c.n} جديد، ${c.u} محدَّث، ${c.d} حذف`);
   setTimeout(()=>{if(USER&&!$('#modal').classList.contains('open')&&!F&&!RF)rerender();if(USER)toast(`🔄 تمت المزامنة مع «${devOk.name}»`)},60);
-  return ok({data:fullData(),need,have,pcName:pcName()})}
+  return ok({data:fullData(),need,have,pcName:pcName(),pcBuild:APP_BUILD})}
  if(p==='/api/img'){if(req.method==='POST'){if(!body.name||!body.b64)return err(400,'بيانات ناقصة');await persistImage(String(body.name),b64ToBlob(body.b64,mimeOf(body.name)));return ok({ok:1})}
   const r=await getImage(u.searchParams.get('name'));if(!r||!r.blob)return err(404,'الصورة غير موجودة');return ok({b64:await blobToB64(r.blob)})}
+ if(p==='/api/app'){const html=await window.fawateerDesktop.appHtml();return ok({build:APP_BUILD,html})}
  if(p==='/api/login'&&req.method==='POST'){const L0=SRV.loginNonce;if(!L0||L0.nonce!==body.nonce||L0.exp<Date.now())return err(410,'انتهت صلاحية باركود الدخول. حدّث شاشة الدخول في الكمبيوتر.');
   const usr=byId('users',body.userId);if(!usr)return err(404,'المستخدم غير موجود على الكمبيوتر بعد، فزامن أولاً');SRV.loginNonce=null;setTimeout(()=>{if(window._authDone){window._authDone(usr);render();toast(`👋 مرحباً ${usr.displayName}، دخلت عبر الهاتف`)}},60);return ok({ok:1})}
  return err(404,'غير معروف')}
@@ -1575,12 +1580,64 @@ async function mobileShare(blob,name){const Fs=CAP('Filesystem'),Sh=CAP('Share')
  const r=await Fs.writeFile({path:name,data:await blobToB64(blob),directory:'CACHE'});await Sh.share({title:name,dialogTitle:'مشاركة أو حفظ الملف',files:[r.uri]})}
 async function mobileSaveDocs(blob,name){const Fs=CAP('Filesystem');await Fs.writeFile({path:'Fawateer/'+name,data:await blobToB64(blob),directory:'DOCUMENTS',recursive:true});toast('✅ حُفظ في المستندات/Fawateer')}
 
+/* ================= التحديثات داخل التطبيق ================= */
+const APP_BUILD=Number('__BUILD__')||0;
+const UPD_FEED_DEFAULT='https://raw.githubusercontent.com/kss9393-OM/fawateer-updates/main/';const UPD_FEED_=()=>S.settings.updFeed||UPD_FEED_DEFAULT;
+let UPD=null;
+function cmpVer(a,b){const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0}
+async function shellInfo(){if(PLAT==='desktop')return{version:NET?.version||'0',label:'برنامج وندوز '+(NET?.version||'')};
+ if(PLAT==='mobile'){try{const i=await CAP('App').getInfo();return{version:i.version,build:+i.build,label:'تطبيق أندرويد '+i.version}}catch(_){return{version:'0',build:0,label:'تطبيق أندرويد'}}}return{version:'0',label:'متصفح'}}
+async function fetchFeed(){if(PLAT==='desktop')return window.fawateerDesktop.updCheck(UPD_FEED_()+'latest.json');
+ const r=await fetch(UPD_FEED_()+'latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('تعذّر الوصول إلى خادم التحديثات ('+r.status+')');return r.json()}
+async function checkUpdates({silent=false}={}){if(PLAT==='browser'){if(!silent)toast('التحديث التلقائي متاح في برنامج وندوز وتطبيق أندرويد');return null}
+ try{if(!silent)toast('جارٍ البحث عن تحديث…');const f=await fetchFeed(),sh=await shellInfo();
+  const shellNew=PLAT==='desktop'?cmpVer(f.desktop?.version,sh.version)>0:num(f.android?.versionCode)>num(sh.build);
+  const webNew=num(f.web)>APP_BUILD;UPD={f,sh,shellNew,webNew,at:nowISO()};S.settings.lastUpdCheck=today();await saveSettings();
+  if(webNew||shellNew)updateModal();else if(!silent)toast('✅ لديك أحدث إصدار');if(USER)rerender();return UPD}
+ catch(e){if(!silent)toast('⚠️ '+(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':e.message));return null}}
+function updateModal(){if(!UPD)return;const {f,shellNew,webNew}=UPD;
+ openModal(`<h3>⬆️ يتوفر تحديث جديد</h3><div class="small muted">الإصدار ${esc(f.version||'')} · بناء ${num(f.web)} · ${esc(String(f.date||'').slice(0,10))}</div>
+ ${f.notes?`<div class="hint info" style="margin-top:10px;white-space:pre-line">${esc(f.notes)}</div>`:''}
+ ${webNew&&!shellNew?`<p class="small">تحديث سريع للواجهة والمزايا (نحو 1 ميغابايت). يُطبَّق فوراً دون إعادة تثبيت، وتبقى بياناتك كما هي.</p><div class="btns"><button class="btn pri" data-act="updWeb">تحديث الآن</button><button class="btn" data-act="close">لاحقاً</button></div>`:''}
+ ${shellNew?`<p class="small">${PLAT==='desktop'?'هذا التحديث يشمل البرنامج نفسه، فسيُنزَّل المثبّت ويُشغَّل تلقائياً، وتبقى بياناتك محفوظة.':'هذا التحديث يشمل التطبيق نفسه. نزّل الملف وثبّته فوق النسخة الحالية، وتبقى بياناتك محفوظة.'}</p>
+  <div id="updProg" class="small" style="color:var(--pri)"></div><div class="btns">${PLAT==='desktop'?'<button class="btn pri" data-act="updShell">تنزيل وتثبيت التحديث</button>':`<a class="btn pri" href="${esc(f.android?.url||'#')}" target="_blank" rel="noopener">⬇️ تنزيل التطبيق الجديد</a>`}${webNew?'<button class="btn" data-act="updWeb">تحديث الواجهة فقط الآن</button>':''}<button class="btn" data-act="close">لاحقاً</button></div>`:''}`)}
+async function mobileApplyHtml(html,build){if(!html.includes('FAWATEER_APP')||html.length<100000)throw new Error('ملف التحديث غير صالح');
+ const Fs=CAP('Filesystem'),WV=CAP('WebView');if(!html.includes('src="capacitor.js"'))html=html.replace('<body>','<body>\n<script src="capacitor.js"><\/script>');
+ const capjs=await (await fetch('/capacitor.js')).text();const dir=`ota/${build}`;
+ await Fs.writeFile({path:dir+'/index.html',data:html,directory:'DATA',encoding:'utf8',recursive:true});
+ await Fs.writeFile({path:dir+'/capacitor.js',data:capjs,directory:'DATA',encoding:'utf8',recursive:true});
+ const {uri}=await Fs.getUri({path:dir,directory:'DATA'});S.settings.otaPending=build;await saveSettings();
+ toast('✅ جارٍ تشغيل الإصدار الجديد…');setTimeout(()=>WV.setServerBasePath({path:decodeURIComponent(uri.replace(/^file:\/\//,''))}),400)}
+async function applyWebUpdate(){try{toast('جارٍ تنزيل التحديث…');const b=num(UPD.f.web);
+ if(PLAT==='desktop')await window.fawateerDesktop.updWeb({url:UPD_FEED_()+'app.html',build:b});
+ else{const r=await fetch(UPD_FEED_()+'app.html?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('تعذّر تنزيل التحديث');await mobileApplyHtml(await r.text(),b)}}
+ catch(e){toast('⚠️ '+e.message)}}
+async function applyShellUpdate(){try{const url=UPD.f.desktop?.url;if(!url)throw new Error('لا يوجد رابط للتحديث');$('#updProg').textContent='جارٍ تنزيل المثبّت…';
+ window.fawateerDesktop.onUpdProgress(p=>{const el=$('#updProg');if(el)el.textContent=`جارٍ التنزيل ${Math.round(p*100)}%`});await window.fawateerDesktop.updShell({url})}
+ catch(e){toast('⚠️ '+e.message);const el=$('#updProg');if(el)el.textContent=''}}
+/* الهاتف يأخذ تحديث الواجهة من الكمبيوتر أثناء المزامنة (دون إنترنت) */
+async function offerPcUpdate(host,pr,pcBuild){if(PLAT!=='mobile'||!(pcBuild>APP_BUILD))return;
+ if(!await ask(`يوجد إصدار أحدث من التطبيق في الكمبيوتر (بناء ${pcBuild}، والحالي ${APP_BUILD}). تحديث الهاتف منه الآن؟`,{ok:'تحديث'}))return;
+ try{toast('جارٍ نقل التحديث من الكمبيوتر…');const j=await apiFetch(host,pr.port,'/api/app',{token:pr.token,timeout:60000});await mobileApplyHtml(j.html,j.build)}catch(e){toast('⚠️ '+e.message)}}
+async function otaBoot(){if(PLAT!=='mobile')return;const Fs=CAP('Filesystem'),WV=CAP('WebView');
+ try{if(S.settings.otaPending&&S.settings.otaPending===APP_BUILD){await WV.persistServerBasePath();S.settings.otaPending=0;await saveSettings();setTimeout(()=>toast(`✅ تم التحديث إلى بناء ${APP_BUILD}`),1500)}
+  const cur=(await WV.getServerBasePath()).path||'';const ls=await Fs.readdir({path:'ota',directory:'DATA'}).catch(()=>null);
+  for(const f of ls?.files||[]){const n=f.name||f;if(!cur.endsWith('/ota/'+n))await Fs.rmdir({path:'ota/'+n,directory:'DATA',recursive:true}).catch(()=>{})}}catch(e){console.warn(e)}}
+function updatesCard(){const has=UPD&&(UPD.webNew||UPD.shellNew);return `<div class="card"><h3>🔄 التحديثات</h3>
+ <div class="small muted" id="verInfo">بناء الواجهة ${APP_BUILD} · ${PLAT==='desktop'?'برنامج وندوز '+esc(NET?.version||''):PLAT==='mobile'?'تطبيق أندرويد':'متصفح'}${S.settings.lastUpdCheck?' · آخر بحث '+esc(S.settings.lastUpdCheck):''}</div>
+ ${has?`<div class="hint info" style="margin-top:8px">⬆️ يتوفر تحديث (بناء ${num(UPD.f.web)})</div>`:''}
+ <div class="btns">${has?'<button class="btn pri" data-act="updModal">عرض التحديث</button>':''}<button class="btn" data-act="updCheck">البحث عن تحديث</button></div>
+ <label class="chk"><input type="checkbox" id="autoUpd" ${S.settings.autoUpdate!==false?'checked':''}> البحث عن التحديثات تلقائياً عند فتح البرنامج (مرة يومياً)</label>
+ ${PLAT==='mobile'?'<div class="small muted">ويأخذ الهاتف التحديث من الكمبيوتر أيضاً أثناء المزامنة بالكيبل، حتى دون إنترنت.</div>':''}</div>`}
+
 (async()=>{await loadAll();
- if(PLAT==='desktop'){try{NET=await window.fawateerDesktop.netInfo()}catch(_){}window.fawateerDesktop.onApi(apiHandle);pcId();await saveSettings()}
+ if(PLAT==='desktop'){try{NET=await window.fawateerDesktop.netInfo()}catch(_){}window.fawateerDesktop.onApi(apiHandle);pcId();await saveSettings();window.fawateerDesktop.appReady&&window.fawateerDesktop.appReady()}
+ await otaBoot();
  if(PLAT==='mobile'){document.body.classList.add('is-mobile');const App=CAP('App');if(App)App.addListener('backButton',()=>{if($('#printArea').classList.contains('open'))return ACT.closeReport();if($('#viewer').classList.contains('open'))return ACT.closeViewer();if($('#modal').classList.contains('open'))return closeModal();if((location.hash||'#/')!=='#/'&&location.hash!=='')history.back();else App.exitApp()})}
  await ensureLogin();
  if(S.settings.appPinHash){appLocked=true;$('#view').innerHTML='';await pinPrompt('فواتيري مقفل','appPinHash',{cancelable:false,sub:'أدخل رمز PIN لفتح التطبيق'});appLocked=false}
- render();maybeNotify();if(PLAT==='mobile'&&S.settings.pairing&&S.settings.autoSync!==false)setTimeout(()=>syncNow({silent:true}),1200)})();
+ render();maybeNotify();if(PLAT==='mobile'&&S.settings.pairing&&S.settings.autoSync!==false)setTimeout(()=>syncNow({silent:true}),1200);
+ if(PLAT!=='browser'&&S.settings.autoUpdate!==false&&S.settings.lastUpdCheck!==today())setTimeout(()=>checkUpdates({silent:true}),4000)})();
 </script>
 </body>
 </html>
