@@ -11,6 +11,12 @@ rd=lambda n:open(os.path.join(V,n),encoding='utf-8').read().replace('</script','
 BUILD=int(os.environ.get('BUILD') or open(os.path.join(H,'BUILD')).read().strip())
 s=open(os.path.join(H,'src.html'),encoding='utf-8').read().replace('__BUILD__',str(BUILD))
 s=s.replace('/*__FONTS__*/',css,1).replace('/*__JSZIP__*/',rd('jszip.min.js'),1).replace('/*__QRGEN__*/',rd('qrcode.js'),1).replace('/*__JSQR__*/',rd('jsQR.js'),1)
+import re as _re,glob as _g
+sym=[]
+for f in sorted(_g.glob(os.path.join(V,'icons','*.svg'))):
+  t=open(f,encoding='utf-8').read();inner=_re.search(r'<svg[^>]*>(.*)</svg>',t,_re.S).group(1).strip()
+  sym.append(f'<symbol id="i-{os.path.basename(f)[:-4]}" viewBox="0 0 24 24">{inner}</symbol>')
+s=s.replace('<!--__ICONS__-->','<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><!-- Lucide icons, ISC License -->'+''.join(sym)+'</svg>',1)
 os.makedirs(os.path.join(H,'dist'),exist_ok=True)
 open(os.path.join(H,'dist','index.html'),'w',encoding='utf-8').write(s)
 mob=s.replace('<script>/*__JSZIP__*/','',1) if False else s.replace('<body>','<body>\n<script src="capacitor.js"></script>',1)
