@@ -45,6 +45,11 @@ ipcMain.handle('upd-web',async(e,{url,build})=>{const buf=await get(url+'?t='+Da
 ipcMain.handle('upd-shell',async(e,{url})=>{const f=path.join(app.getPath('temp'),'Fawateer-Setup-update.exe');
  const buf=await get(url,p=>win&&win.webContents.send('upd-progress',p));if(buf.length<5e6)throw new Error('ملف المثبّت غير صالح');fs.writeFileSync(f,buf);
  spawn(f,[],{detached:true,stdio:'ignore'}).unref();setTimeout(()=>app.quit(),800);return true});
+const bkDir=()=>path.join(app.getPath('documents'),'Fawateer Backups');
+ipcMain.handle('bk-save',async(e,{name,b64,keep})=>{const d=bkDir();fs.mkdirSync(d,{recursive:true});const safe=path.basename(String(name));fs.writeFileSync(path.join(d,safe),Buffer.from(b64,'base64'));
+ const fl=fs.readdirSync(d).filter(f=>/^fawateer_auto_.*\.zip$/.test(f)).sort();const k=Math.max(2,Number(keep)||8);for(const f of fl.slice(0,Math.max(0,fl.length-k)))try{fs.unlinkSync(path.join(d,f))}catch(_){}
+ return{path:path.join(d,safe),dir:d,count:Math.min(fl.length,k)}});
+ipcMain.handle('bk-open',()=>{const d=bkDir();fs.mkdirSync(d,{recursive:true});return shell.openPath(d)});
 ipcMain.on('api-res',(e,{id,res})=>{const p=pending.get(id);if(p){pending.delete(id);p(res)}});
 
 function startServer(){

@@ -8,6 +8,6 @@
 |---|---|
 | `fw_signup` / `fw_login` / `fw_logout` / `fw_me` | الحسابات والجلسات: bcrypt، وقفل مؤقت بعد 5 محاولات، وجلسة 180 يوماً تتجدد تلقائياً |
 | `fw_members` / `fw_add_member` / `fw_set_password` / `fw_remove_member` | مستخدمو الحساب، وصلاحيات المدير |
-| `fw_push` / `fw_pull` | مزامنة السجلات: آخر تعديل يفوز، وتسلسل خادم للسحب التدريجي، وحذف ناعم |
+| `fw_push` / `fw_pull` | مزامنة السجلات: آخر تعديل يفوز، وتسلسل خادم للسحب التدريجي، وحذف ناعم. المجموعات المسموحة: projects, budgetItems, vendors, invoices, receivables, pettyCash, recurring (أُضيفت في 1.5) |
 | `fw_img_names` / `fw_img_put` / `fw_img_get` | صور الفواتير والمستندات (حتى 4 ميغابايت للصورة) |
 | `fw_qr_request` / `fw_qr_approve` / `fw_qr_grant` / `fw_qr_claim` | الدخول بالباركود في الاتجاهين، صالح لمرة واحدة ولمدة 3 إلى 5 دقائق |
