@@ -31,7 +31,8 @@ jobs:
         with: { node-version: 20 }
       - name: بناء مثبّت وندوز
         working-directory: desktop
-        run: npm ci && npx electron-builder --win nsis --x64 --publish never -c.win.signAndEditExecutable=true
+        shell: bash
+        run: npm ci && npx electron-builder --win nsis --x64 --publish never "-c.win.signAndEditExecutable=true"
       - uses: actions/upload-artifact@v4
         with: { name: windows-setup, path: "desktop/dist/*.exe" }
   release:
