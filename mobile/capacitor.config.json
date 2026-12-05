@@ -1,0 +1,7 @@
+{
+  "appId": "om.fawateer.app",
+  "appName": "فواتيري",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true, "backgroundColor": "#0f766e" }
+}
