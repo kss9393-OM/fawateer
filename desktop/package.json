@@ -1,7 +1,7 @@
 {
   "name": "fawateer-desktop",
   "productName": "Fawateer",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "فواتيري - إدارة الفواتير والميزانيات والذمم",
   "main": "main.js",
   "author": "Fawateer",

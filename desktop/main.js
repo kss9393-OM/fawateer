@@ -44,7 +44,10 @@ ipcMain.handle('upd-web',async(e,{url,build})=>{const buf=await get(url+'?t='+Da
  fs.writeFileSync(OTA()+'.tmp',buf);fs.renameSync(OTA()+'.tmp',OTA());fs.writeFileSync(path.join(otaDir(),'build.json'),JSON.stringify({build}));setTimeout(loadEntry,300);return true});
 ipcMain.handle('upd-shell',async(e,{url})=>{const f=path.join(app.getPath('temp'),'Fawateer-Setup-update.exe');
  const buf=await get(url,p=>win&&win.webContents.send('upd-progress',p));if(buf.length<5e6)throw new Error('ملف المثبّت غير صالح');fs.writeFileSync(f,buf);
- spawn(f,[],{detached:true,stdio:'ignore'}).unref();setTimeout(()=>app.quit(),800);return true});
+ /* المثبّت يتطلب صلاحية المسؤول، و spawn لا يُظهر نافذة UAC فيفشل بـ EACCES؛ shell.openPath يمرّ عبر ShellExecute فتظهر النافذة */
+ const err=await shell.openPath(f);if(err){shell.showItemInFolder(f);throw new Error('تعذّر تشغيل المثبّت تلقائياً، وفُتح مجلده: شغّل الملف Fawateer-Setup-update.exe يدوياً ('+err+')')}
+ setTimeout(()=>app.quit(),1500);return true});
+process.on('uncaughtException',e=>{try{console.error(e);dialog.showErrorBox('فواتيري',String(e&&e.message||e))}catch(_){}});
 const bkDir=()=>path.join(app.getPath('documents'),'Fawateer Backups');
 ipcMain.handle('bk-save',async(e,{name,b64,keep})=>{const d=bkDir();fs.mkdirSync(d,{recursive:true});const safe=path.basename(String(name));fs.writeFileSync(path.join(d,safe),Buffer.from(b64,'base64'));
  const fl=fs.readdirSync(d).filter(f=>/^fawateer_auto_.*\.zip$/.test(f)).sort();const k=Math.max(2,Number(keep)||8);for(const f of fl.slice(0,Math.max(0,fl.length-k)))try{fs.unlinkSync(path.join(d,f))}catch(_){}
