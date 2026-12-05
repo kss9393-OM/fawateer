@@ -14142,13 +14142,19 @@ function authView(mode){stopQR();
   <div class="aor">أو</div>
   ${PLAT==='mobile'?`<button class="btn block" data-act="authScan">📷 الدخول بمسح باركود من الكمبيوتر</button>`:`<button class="btn block" data-act="authQR">📱 الدخول بباركود من الهاتف</button><div id="loginQR"></div>`}
   <button class="btn ghost block" data-act="authMode" data-m="signup" style="margin-top:8px">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
-  <div class="small muted" style="text-align:center;margin-top:6px">يلزم الإنترنت عند الدخول أول مرة فقط، وبعدها يعمل التطبيق دونه.</div>`);
+  <div class="small muted" style="text-align:center;margin-top:6px">يلزم الإنترنت عند الدخول أول مرة فقط، وبعدها يعمل التطبيق دونه.</div>
+  ${PLAT!=='browser'?'<button class="btn ghost block small" data-act="updCheck" style="margin-top:4px">🔄 البحث عن تحديث للبرنامج</button>':''}`);
  setTimeout(()=>$('#au_name,#au_user')?.focus(),80)}
 async function authBusy(fn){const b=$('#auth .btn.pri');const er=$('#au_err');if(er)er.textContent='';if(b){b.disabled=true;b.dataset.t=b.textContent;b.textContent='جارٍ الاتصال…'}
  try{await fn()}catch(e){if(er)er.textContent=e.message}finally{if(b&&document.body.contains(b)){b.disabled=false;b.textContent=b.dataset.t}}}
 function authCreate(){return authBusy(async()=>{const pw=$('#au_pw').value;if(pw!==$('#au_pw2').value)throw new Error('كلمتا المرور غير متطابقتين');
  const r=await rpc('fw_signup',{p_username:$('#au_user').value,p_password:pw,p_display:$('#au_name').value,p_ws_name:$('#au_ws').value,p_device:devLabel()});await setSession(r)})}
-function authLogin(){return authBusy(async()=>{const r=await rpc('fw_login',{p_username:$('#au_user').value,p_password:$('#au_pw').value,p_device:devLabel()});await setSession(r)})}
+function authLogin(){return authBusy(async()=>{const un=$('#au_user').value,pw=$('#au_pw').value;
+ try{const r=await rpc('fw_login',{p_username:un,p_password:pw,p_device:devLabel()});return await setSession(r)}
+ catch(e){if(e.code!=='BAD_CREDENTIALS')throw e;
+  /* ترحيل تلقائي: حساب محلي من الإصدار السابق بنفس البيانات ← يُنشأ له حساب سحابي وتُرفع بياناته */
+  const lu=findUser(un);if(lu&&await pwHash(pw,lu.salt)===lu.hash){try{const r=await rpc('fw_signup',{p_username:un,p_password:pw,p_display:lu.displayName,p_ws_name:lu.displayName,p_device:devLabel()});toast('✅ نُقل حسابك السابق إلى السحابة، وتُرفع بياناتك الآن');return await setSession(r)}catch(e2){if(e2.code!=='USERNAME_TAKEN')throw e2}}
+  throw new CloudErr('BAD_CREDENTIALS',CERR.BAD_CREDENTIALS+'. إن كانت هذه أول مرة بعد التحديث، فاضغط «أنشئ حساباً جديداً» بالأسفل.')}})}
 async function showLoginQR(){const box=$('#loginQR');if(!box)return;stopQR();box.innerHTML='<div class="small muted" style="text-align:center;margin-top:10px">جارٍ تجهيز الباركود…</div>';
  const make=async()=>{try{const q=await rpc('fw_qr_request');LQR={...q,exp:Date.now()+170000};
   box.innerHTML=`<div class="qrbox">${qrSVG(JSON.stringify({a:'fw',t:'creq',i:q.id}))}</div><div class="small muted" style="text-align:center">افتح التطبيق في هاتف مسجَّل الدخول ← المزامنة والأجهزة ← «مسح باركود»، فيدخل هذا الجهاز بنفس الحساب.</div>`}
