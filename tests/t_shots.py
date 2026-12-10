@@ -13,9 +13,9 @@ async def run(p,mobile,tag):
   pg.on('pageerror',lambda e:errs.append(str(e)))
   await pg.goto(URL); await pg.wait_for_timeout(500); await pg.evaluate("$('#inSkip')&&$('#inSkip').click()"); await pg.wait_for_timeout(600); await pg.screenshot(path=f's_{tag}_login.png')
   await pg.click('[data-act=authMode][data-m=signup]'); await pg.fill('#au_name','خالد السالمي'); await pg.fill('#au_ws','مشاريع العائلة'); await pg.fill('#au_user','kuser'+tag); await pg.fill('#au_pw','secret1'); await pg.fill('#au_pw2','secret1')
-  await pg.click('[data-act=authCreate]'); await pg.wait_for_timeout(1200); await pg.evaluate("closeModal()")
+  await pg.click('[data-act=authCreate]'); await pg.wait_for_function("(typeof USER!=='undefined'&&USER)&&!$('#auth').classList.contains('open')",timeout=20000); await pg.wait_for_timeout(300); await pg.evaluate("closeModal()")
   await pg.screenshot(path=f's_{tag}_empty.png')
-  await pg.click('[data-act=demo]'); await pg.wait_for_timeout(2500); await pg.evaluate("closeModal()")
+  await pg.wait_for_selector('[data-act=demo]',timeout=20000); await pg.click('[data-act=demo]'); await pg.wait_for_function("live('invoices').length>0",timeout=20000); await pg.wait_for_timeout(800); await pg.evaluate("closeModal()")
   for h,n in [('#/','home'),('#/projects','projects'),(None,'project'),('#/archive','archive'),('#/invform/new','form'),('#/debts','debts'),('#/more','more'),('#/settings','settings')]:
     if h is None:
       pid=await pg.evaluate("live('projects')[0].id"); h='#/project/'+pid

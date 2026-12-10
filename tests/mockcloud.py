@@ -53,6 +53,8 @@ class Mock:
       if not q or q['sec']!=a.get('p_secret') or q['used']: return {'error':'QR_EXPIRED'}
       if not q['user']: return {'pending':True}
       q['used']=True; return s.newsess(q['user'])
+    if fn=='fw_ping': return {'ok':True}
+    if fn=='fw_report': s.errors=getattr(s,'errors',[])+a.get('p_rows',[]); return {'ok':True}
     raise Exception('unknown '+fn)
 M=Mock()
 async def route(route):

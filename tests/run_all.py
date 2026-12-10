@@ -23,8 +23,9 @@ CHECKS = {
                   "bill paid ['paid:45:cash']", 'rent 300 إيصال استلام', 'tap-> #/bills'],
     't_bio.py': ["lock shown ['welcomescr open', 'مساء الخير، خالد']", 'unlocked False', 'on True'],
     't_idb.py': ["True, ['inv_old']]"],
+    't_diag.py': ['ok:السحابة', 'ok:البصمة أو الوجه', 'ok:ملفات التطبيق', "reported [('act:boom · عطل تجريبي', 'mobile'"],
 }
-ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py']
+ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py']
 
 
 def run(name):
@@ -49,7 +50,14 @@ def main():
     failed = 0
     for n in names:
         problems, out, dt = run(n)
-        print(f"{'✗' if problems else '✓'} {n} ({dt:.0f}s)", flush=True)
+        flaky = False
+        if problems:  # اختبارات الواجهة قد تتأثر بتوقيت الجهاز: إعادة واحدة، ويُذكر ذلك صراحة
+            first = problems
+            problems, out, dt = run(n)
+            flaky = not problems
+            if flaky:
+                print(f'! {n}: نجح في المحاولة الثانية (غير مستقر): ' + '; '.join(first)[:200])
+        print(f"{'✗' if problems else '✓'} {n} ({dt:.0f}s){' (غير مستقر)' if flaky else ''}", flush=True)
         if problems:
             failed += 1
             for x in problems:

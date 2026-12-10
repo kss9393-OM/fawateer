@@ -13,8 +13,8 @@ async def setup(p,mobile,tag,dark=False):
   pg.on('pageerror',lambda e:errs.append(str(e)))
   await pg.goto(URL); await pg.wait_for_timeout(500); await pg.evaluate("$('#inSkip')&&$('#inSkip').click()"); await pg.wait_for_timeout(600)
   await pg.click('[data-act=authMode][data-m=signup]'); await pg.fill('#au_name','خالد'); await pg.fill('#au_ws','مشاريع'); await pg.fill('#au_user','kv15'+tag); await pg.fill('#au_pw','secret1'); await pg.fill('#au_pw2','secret1')
-  await pg.click('[data-act=authCreate]'); await pg.wait_for_timeout(1200); await pg.evaluate("closeModal()")
-  await pg.click('[data-act=demo]'); await pg.wait_for_timeout(2500); await pg.evaluate("closeModal()")
+  await pg.click('[data-act=authCreate]'); await pg.wait_for_function("(typeof USER!=='undefined'&&USER)&&!$('#auth').classList.contains('open')",timeout=20000); await pg.wait_for_timeout(300); await pg.evaluate("closeModal()")
+  await pg.wait_for_selector('[data-act=demo]',timeout=20000); await pg.click('[data-act=demo]'); await pg.wait_for_function("live('invoices').length>0",timeout=20000); await pg.wait_for_timeout(800); await pg.evaluate("closeModal()")
   return b,pg,errs
 async def go(pg,h,shot=None,full=False):
   await pg.evaluate(f"location.hash={json.dumps(h)}"); await pg.wait_for_timeout(500)

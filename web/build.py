@@ -16,6 +16,7 @@ sym=[]
 for f in sorted(_g.glob(os.path.join(V,'icons','*.svg'))):
   t=open(f,encoding='utf-8').read();inner=_re.search(r'<svg[^>]*>(.*)</svg>',t,_re.S).group(1).strip()
   sym.append(f'<symbol id="i-{os.path.basename(f)[:-4]}" viewBox="0 0 24 24">{inner}</symbol>')
+s=s.replace('__APPICON_WEBP__',open(os.path.join(V,'appicon.webp.b64')).read().strip()).replace('__FAVICON_PNG__',open(os.path.join(V,'favicon.png.b64')).read().strip())
 s=s.replace('<!--__ICONS__-->','<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><!-- Lucide icons, ISC License -->'+''.join(sym)+'</svg>',1)
 os.makedirs(os.path.join(H,'dist'),exist_ok=True)
 open(os.path.join(H,'dist','index.html'),'w',encoding='utf-8').write(s)
