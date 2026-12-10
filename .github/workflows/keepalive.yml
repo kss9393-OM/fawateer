@@ -1,0 +1,25 @@
+# يمنع إيقاف مشروع Supabase المجاني بسبب عدم النشاط (يتوقف بعد 7 أيام بلا استخدام).
+# يتصل بدالة fw_ping مرتين يومياً. إن فشل الاتصال يفشل التشغيل، فيصل بريد تنبيه من GitHub لصاحب المستودع.
+# المفتاح هنا هو المفتاح العام (anon) نفسه الموجود داخل التطبيق، ولا يمنح وصولاً إلى البيانات.
+name: cloud-keepalive
+on:
+  schedule:
+    - cron: "17 3 * * *"
+    - cron: "47 15 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://tcwurdqdgqjohelgpvtp.supabase.co/rest/v1/rpc/fw_ping
+      KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRjd3VyZHFkZ3Fqb2hlbGdwdnRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjAwMTIsImV4cCI6MjExMjAzNjAxMn0.GZ0sA36hexjSPj-JHmWKG0_Xr96GA0BtatVRsYg5u3Q
+    steps:
+      - name: Ping Supabase
+        run: |
+          for i in 1 2 3; do
+            out=$(curl -sS --max-time 30 -X POST "$URL" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}') && echo "$out" | grep -q '"ok"' && { echo "OK: $out"; exit 0; }
+            echo "attempt $i failed: $out"; sleep 20
+          done
+          echo "::error::السحابة لا تستجيب. قد يكون المشروع متوقفاً: افتح لوحة Supabase واضغط Restore."
+          exit 1
