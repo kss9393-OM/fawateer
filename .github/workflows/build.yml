@@ -8,6 +8,31 @@ permissions:
 env:
   BUILD: ${{ github.run_number }}
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: Build web app
+        run: python3 web/build.py
+      - name: Run tests (browser scenarios against a mock cloud)
+        env:
+          TZ: Asia/Muscat
+        run: python3 tests/run_all.py
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: tests/out/*.png
+          retention-days: 7
   android:
     runs-on: ubuntu-latest
     steps:
@@ -42,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows-setup, path: desktop/dist/Fawateer-Setup.exe }
   release:
-    needs: [android, windows]
+    needs: [tests, android, windows]
     runs-on: ubuntu-latest
     env:
       UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}

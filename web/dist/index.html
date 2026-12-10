@@ -13205,7 +13205,18 @@ async function loadAll(){
 const live=c=>S[c].filter(x=>!x.deletedAt);
 const byId=(c,id)=>id?S[c].find(x=>x.id===id&&!x.deletedAt):undefined;
 const byIdAny=(c,id)=>id?S[c].find(x=>x.id===id):undefined;
-async function save(coll,obj,{touch=true}={}){const t=nowISO();if(!obj.createdAt)obj.createdAt=t;if(touch||!obj.updatedAt)obj.updatedAt=touch?t:obj.createdAt;if(obj.deletedAt===undefined)obj.deletedAt=null;
+/* القوائم المضمّنة تُدمج بالمعرّف بين الأجهزة بدل أن يستبدل سجلٌ سجلاً. أي عنصر يُزال يُسجَّل في _del حتى لا يعود عند الدمج */
+const SUBF={rentals:['payments','attachments'],receivables:['repayments','attachments'],pettyCash:['topups'],cheques:['history'],invoices:['attachments']};
+const subKey=x=>x&&(x.id||x.fileName||((x.st||'')+'@'+(x.at||'')));
+function subDelTrack(coll,obj){const fs=SUBF[coll];if(!fs)return;const prev=S[coll].find(x=>x.id===obj.id);if(!prev)return;const del=new Set([...(prev._del||[]),...(obj._del||[])]);const n0=del.size;
+ for(const f of fs){const now=new Set((obj[f]||[]).map(subKey));for(const x of prev[f]||[]){const k=subKey(x);if(k&&!now.has(k))del.add(f+':'+k)}}
+ if(del.size||obj._del)obj._del=[...del].slice(-500);return del.size>n0}
+function subMerge(coll,base,other){const fs=SUBF[coll];if(!fs)return null;const del=new Set([...(base._del||[]),...(other._del||[])]);let ch=del.size!==(base._del||[]).length;const out={...base};
+ for(const f of fs){const a=base[f]||[],b=other[f]||[];const have=new Set(a.map(subKey));let arr=a.filter(x=>!del.has(f+':'+subKey(x)));let fch=arr.length!==a.length;
+  for(const x of b){const k=subKey(x);if(k&&!have.has(k)&&!del.has(f+':'+k)){arr.push(x);have.add(k);fch=true}}
+  if(fch){out[f]=arr;ch=true}}
+ if(!ch)return null;out._del=[...del].slice(-500);return out}
+async function save(coll,obj,{touch=true}={}){const t=nowISO();subDelTrack(coll,obj);if(!obj.createdAt)obj.createdAt=t;if(touch||!obj.updatedAt)obj.updatedAt=touch?t:obj.createdAt;if(obj.deletedAt===undefined)obj.deletedAt=null;
  const a=S[coll];const i=a.findIndex(x=>x.id===obj.id);if(i>=0)a[i]=obj;else a.push(obj);await persist(coll,obj);if(touch&&coll!=='users'&&typeof scheduleSync==='function')scheduleSync();if(typeof scheduleNotifs==='function'&&['rentals','recurring','cheques','receivables','contracts','invoices'].includes(coll))scheduleNotifs();return obj}
 async function saveSettings(){await persist('meta',{key:'settings',value:S.settings})}
 async function addLog(type,fileName,details){const e={id:uid('log'),type,at:nowISO(),fileName,details};S.syncLog.push(e);await persist('syncLog',e)}
@@ -15178,7 +15189,11 @@ function normalizeData(data){data=data||{};for(const c of COLLS)data[c]=Array.is
  for(const t of Array.isArray(data.tombstones)?data.tombstones:[])if(COLLS.includes(t.coll)&&!data[t.coll].some(x=>x.id===t.id))data[t.coll].push({id:t.id,deletedAt:t.deletedAt,updatedAt:t.deletedAt,purged:true});
  for(const c of COLLS)for(const r of data[c]){if(r.deletedAt===undefined)r.deletedAt=null;if(!r.updatedAt)r.updatedAt=r.deletedAt||r.createdAt||''}return data}
 async function mergeData(data){let n=0,u=0,d=0;for(const c of COLLS)for(const r of data[c]){const l=byIdAny(c,r.id);
- if(!l){await save(c,{...r},{touch:false});if(!r.deletedAt)n++}else if((r.updatedAt||'')>(l.updatedAt||'')){await save(c,{...r},{touch:false});if(r.deletedAt&&!l.deletedAt)d++;else u++}}return{n,u,d}}
+ if(!l){await save(c,{...r},{touch:false});if(!r.deletedAt)n++}
+ else if((r.updatedAt||'')>(l.updatedAt||'')){const m=!r.deletedAt&&!l.deletedAt?subMerge(c,r,l):null;
+  /* الأحدث هو الأساس، وتُضاف إليه العناصر التي عندنا فقط، ثم يُعاد رفعه */
+  if(m)await save(c,m);else await save(c,{...r},{touch:false});if(r.deletedAt&&!l.deletedAt)d++;else u++}
+ else if((r.updatedAt||'')<(l.updatedAt||'')&&!r.deletedAt&&!l.deletedAt){const m=subMerge(c,l,r);if(m){await save(c,m);u++}}}return{n,u,d}}
 function qrSVG(text){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:6,margin:3,scalable:true})}
 const netIps=()=>(NET?.ips||[]).map(x=>x.address);
 

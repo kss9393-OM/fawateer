@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""مشغّل اختبارات فواتيري: يشغّل كل سيناريو في متصفح حقيقي (Playwright) مقابل سحابة وهمية،
+ويفشل إن ظهر خطأ JavaScript أو استثناء، أو غابت نتيجة متوقعة. يُشغَّل في CI قبل كل نشر.
+
+الاستخدام: python3 tests/run_all.py [اسم_اختبار ...]
+يتطلب: pip install playwright && python -m playwright install chromium، وبناء web/dist أولاً.
+"""
+import os, re, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'out')
+
+# نتائج يجب أن تظهر في مخرجات كل اختبار (تحمي من التراجع الصامت في المنطق)
+CHECKS = {
+    't_merge.py': ["A ['P1,P2', 'R1,R2'] B ['P1,P2', 'R1,R2']", "after delete A ['P2', 'R1,R2'] B ['P2', 'R1,R2']",
+                   "reverse A ['P2,P3,P4', 'R1,R2'] B ['P2,P3,P4', 'R1,R2']"],
+    't_rent.py': ["calc0 {'due': 1200, 'ar': 1200, 'st': 'late'", "calc2 {'ar': 0, 'adv': 100, 'st': 'ok'", 'cloud rentals 2'],
+    't_bills.py': ['estimate now 31.45', 'inv count 7', 'unpaid 3'],
+    't_v17a.py': ['rent after clear 300', 'rent after bounce 0', 'kcalc [30, 12000, 11400, 11400]', 'warn shown True', 'over 5000', 'k paid after out cheque 17400'],
+    't_v17b.py': ['أعلى 67% من المعتاد', 'دفع مكرر محتمل', 'loan in fc 850'],
+    't_v17c.py': ["دفعت خمسة وأربعين ريال كهرباء البيت نقداً => [45, 'bill'", "فاتورة الماء ١٢ ريال و ٥٠٠ بيسة => [12.5", "دفعت ثلاثمية وخمسين ريال للإنترنت => [350",
+                  "قبضت من أحمد الحارثي ثلاث مية ريال إيجار شقة 3 => [300, 'rent'", "دفعت ريال ونص قهوة => [1.5", "غداء العمال ستطعش ريال بالبطاقة => [16",
+                  "bill paid ['paid:45:cash']", 'rent 300 إيصال استلام', 'tap-> #/bills'],
+    't_bio.py': ["lock shown ['welcomescr open', 'مساء الخير، خالد']", 'unlocked False', 'on True'],
+    't_idb.py': ["True, ['inv_old']]"],
+}
+ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py']
+
+
+def run(name):
+    t0 = time.time()
+    p = subprocess.run([sys.executable, os.path.join(HERE, name)], cwd=OUT, capture_output=True, text=True, timeout=420)
+    out = p.stdout + p.stderr
+    problems = []
+    if p.returncode != 0 or 'Traceback' in out:
+        problems.append('استثناء أو خروج بخطأ')
+    for m in re.finditer(r'ERR[^\[\n]*\[(.*)\]', out):
+        if m.group(1).strip():
+            problems.append('أخطاء JavaScript: ' + m.group(1)[:300])
+    for c in CHECKS.get(name, []):
+        if c not in out:
+            problems.append('نتيجة متوقعة غائبة: ' + c)
+    return problems, out, time.time() - t0
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    names = sys.argv[1:] or ORDER
+    failed = 0
+    for n in names:
+        problems, out, dt = run(n)
+        print(f"{'✗' if problems else '✓'} {n} ({dt:.0f}s)", flush=True)
+        if problems:
+            failed += 1
+            for x in problems:
+                print('   - ' + x)
+            print('   ---- آخر المخرجات ----')
+            print('\n'.join('   ' + l for l in out.strip().splitlines()[-25:]))
+    print(f'\n{len(names) - failed}/{len(names)} ناجحة')
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == '__main__':
+    main()
