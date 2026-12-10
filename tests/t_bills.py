@@ -62,8 +62,6 @@ async def main():
     print('unpaid',await pg.evaluate("billMonthStats(today().slice(0,7)).open.length"))
     await go(pg,'#/','b_home.png')
     print('strip',await pg.evaluate("($('.billstrip')||{}).innerText"))
-    await pg.keyboard.press('Alt+5'); await pg.wait_for_timeout(300); print('alt5',await pg.evaluate('location.hash'))
-    await pg.keyboard.press('Alt+0'); await pg.wait_for_timeout(300); print('alt0',await pg.evaluate('location.hash'))
     await go(pg,'#/recurring'); print('alias',await pg.evaluate("$('#view h2')?.innerText"))
     await pg.evaluate("S.settings.theme='dark';applyTheme()"); await go(pg,'#/bills','b_dark.png',True)
     print('ERR',errs); await b.close()

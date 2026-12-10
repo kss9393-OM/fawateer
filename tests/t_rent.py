@@ -23,7 +23,7 @@ async def go(pg,h,shot=None,full=False):
 async def main():
   async with async_playwright() as p:
     b,pg,errs=await setup(p,False,'r')
-    await pg.keyboard.press('Alt+5'); await pg.wait_for_timeout(400); print('alt5',await pg.evaluate('location.hash'))
+    await pg.evaluate("location.hash='#/rents'"); await pg.wait_for_timeout(400); print('rents',await pg.evaluate('location.hash'))
     await pg.screenshot(path='r_empty.png')
     await pg.click('[data-act=newRent]'); await pg.fill('#rn_prop','بناية الخوض'); await pg.fill('#rn_unit','شقة 3'); await pg.fill('#rn_ten','أحمد الحارثي'); await pg.fill('#rn_ph','99123456'); await pg.fill('#rn_amt','300')
     st=await pg.evaluate("addMonths(today(),-3)"); await pg.fill('#rn_start',st); await pg.fill('#rn_end',await pg.evaluate("addMonths(today(),1)"))
