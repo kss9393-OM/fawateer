@@ -28,9 +28,10 @@ CHECKS = {
     't_nav.py': ['groups المصروفات|الدخل|أموالي|التقارير|النظام','side-> #/accounts','totalAmount>450.5>999','log after merge 2','#/rents -> inc OK','#/accounts -> money OK','#/analytics -> more OK'],
     't_props.py': ["default ['بناية كرشا', 'محل 1 (شاغرة)', '250']","linked ['بناية كرشا', 'محل 1', True, True, 250]","second default ['محل 2 (شاغرة)'",'double warn محل 1 في بناية كرشا مؤجرة حالياً',"prefill ['شقة 2 (شاغرة)', '180']",'renamed بناية كرشا الجديدة/شقة 2 | بناية كرشا الجديدة/محل الزاوية','vacline  شاغرة: محل 2، شقة 1، شقة 3'],
     't_assets.py': ["prefill ['بناية كرشا', 'maintenance', 'صيانة', True]","saved ['بناية كرشا', 'u1', 'maintenance']",'unit select appears True','صيانة دورية: صيانة المكيفات | متأخرة 3 يوم','fc has plan True',"plan prefill ['120', 'صيانة المكيفات']",'plan advanced [True, True]',"asset totals ['maintenance:165', 'development:900']","occ [4, 2, 'محل 2:45:375,شقة 2:200:1200']",'occ stats 50% | 2 | 430.000'],
+    't_study.py': ['nav item True','uni levels بكالوريوس,ماجستير,دكتوراه','rows 400+400+400','calc [1200, 0, 400, 1, \'late\']','pay default 400',"after pay [500, 700, 0, 'active', '0/300/400']",'balance 4500','wife filter 2 800.000',"renew ['الصف السادس', '2027/2028', 3, 0]",'hidden [False, True, False]','hub tile hidden True','shown again True'],
     't_diag.py': ['ok:السحابة', 'ok:البصمة أو الوجه', 'ok:ملفات التطبيق', "reported [('act:boom · عطل تجريبي', 'mobile'"],
 }
-ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py', 't_fin.py', 't_nav.py', 't_props.py', 't_assets.py']
+ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py', 't_fin.py', 't_nav.py', 't_props.py', 't_assets.py', 't_study.py']
 
 
 def run(name):

@@ -541,7 +541,7 @@ const L={
  att:{invoice_image:'صورة الفاتورة',transfer_receipt:'إيصال التحويل',work_photo:'صورة العمل المنفذ',warranty_cert:'شهادة الضمان',promissory_note:'سند أمانة',cheque:'صورة الشيك',chat_proof:'محادثة توثيق',other:'أخرى'},
  recType:{personal_loan:'قرض شخصي / سلفة للغير',commercial_receivable:'مستحقات تجارية / بيع آجل',advance_on_behalf:'مدفوع بالنيابة / عُهدة مستردة'},
  recStatus:{active:'قائم',partially_settled:'مسدد جزئياً',overdue:'متأخر',settled:'مسدد بالكامل',written_off:'متنازل عنه'},
- coll:{projects:'المشاريع',budgetItems:'البنود الفرعية',vendors:'الموردون والمقاولون',invoices:'الفواتير',receivables:'الديون المستحقة لي',pettyCash:'العُهد النقدية',recurring:'الفواتير الشهرية',rentals:'عقود الإيجار',cheques:'الشيكات',contracts:'عقود المقاولين',wealth:'الأصول والالتزامات',accounts:'الحسابات',txns:'التحويلات والقيود',users:'المستخدمون'},
+ coll:{tuition:'الرسوم الدراسية',projects:'المشاريع',budgetItems:'البنود الفرعية',vendors:'الموردون والمقاولون',invoices:'الفواتير',receivables:'الديون المستحقة لي',pettyCash:'العُهد النقدية',recurring:'الفواتير الشهرية',rentals:'عقود الإيجار',cheques:'الشيكات',contracts:'عقود المقاولين',wealth:'الأصول والالتزامات',accounts:'الحسابات',txns:'التحويلات والقيود',users:'المستخدمون'},
  one:{projects:'مشروع',budgetItems:'بند',vendors:'جهة',invoices:'فاتورة',receivables:'دين',pettyCash:'عُهدة',users:'مستخدم'}
 };
 const recBadge={active:'',partially_settled:'warn',overdue:'bad',settled:'ok',written_off:'gray'};
@@ -553,17 +553,17 @@ const TEMPLATES={
 };
 
 /* ================= التخزين المحلي ================= */
-const COLLS=['projects','budgetItems','vendors','invoices','receivables','pettyCash','recurring','rentals','cheques','contracts','wealth','accounts','txns','users'];
+const COLLS=['projects','budgetItems','vendors','invoices','receivables','pettyCash','recurring','rentals','cheques','contracts','wealth','accounts','txns','tuition','users'];
 const STORES=[...COLLS,'images','tombstones','syncLog','meta'];
-const SECURE_KEYS=['navCollapsed','cloud','cloudWs','cloudSeq','cloudPushedAt','updFeed','otaPending','lastUpdCheck','autoUpdate','appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt','lastAutoBackupAt','autoBackupInfo','seqResetV15','seqResetV16','seqResetV17','seqResetV18','bioLock','welcomeSeen','notifs','notifHour','notifAsked','dismissedAlerts','errReports'];
-const S={projects:[],budgetItems:[],vendors:[],invoices:[],receivables:[],pettyCash:[],recurring:[],rentals:[],cheques:[],contracts:[],wealth:[],accounts:[],txns:[],users:[],syncLog:[],
+const SECURE_KEYS=['navCollapsed','cloud','cloudWs','cloudSeq','cloudPushedAt','updFeed','otaPending','lastUpdCheck','autoUpdate','appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt','lastAutoBackupAt','autoBackupInfo','seqResetV15','seqResetV16','seqResetV17','seqResetV18','seqResetV20','bioLock','welcomeSeen','notifs','notifHour','notifAsked','dismissedAlerts','errReports'];
+const S={projects:[],budgetItems:[],vendors:[],invoices:[],receivables:[],pettyCash:[],recurring:[],rentals:[],cheques:[],contracts:[],wealth:[],accounts:[],txns:[],tuition:[],users:[],syncLog:[],
  settings:{currency:'ر.ع',decimalPlaces:3,warningThresholdPercent:75,warrantyAlertDays:30,dueDateReminderDaysBefore:3,vatRate:5,
   currencies:[{code:'ر.ع',rate:1},{code:'USD',rate:0.3845},{code:'AED',rate:0.1047},{code:'SAR',rate:0.1025}],
   lockedUntil:'',maskReceivables:false,receivablesPrivacyLockEnabled:false,notify:false,lastProjectId:'',customTemplates:[],lastFullExportAt:'',theme:'auto',fontScale:1,autoBackup:'weekly',autoBackupKeep:8}};
 let db=null;const memImages=new Map();
 const idb=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('fawateer_db',7);
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('fawateer_db',8);
  r.onupgradeneeded=()=>{const d=r.result;for(const s of STORES)if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:s==='images'?'fileName':s==='meta'?'key':'id'})};
  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
 async function persist(store,val){if(!db){if(store==='images')memImages.set(val.fileName,val);return}await idb(tx(store,'readwrite').put(val))}
@@ -585,7 +585,7 @@ const live=c=>S[c].filter(x=>!x.deletedAt);
 const byId=(c,id)=>id?S[c].find(x=>x.id===id&&!x.deletedAt):undefined;
 const byIdAny=(c,id)=>id?S[c].find(x=>x.id===id):undefined;
 /* القوائم المضمّنة تُدمج بالمعرّف بين الأجهزة بدل أن يستبدل سجلٌ سجلاً. أي عنصر يُزال يُسجَّل في _del حتى لا يعود عند الدمج */
-const SUBF={rentals:['payments','attachments'],receivables:['repayments','attachments'],pettyCash:['topups'],cheques:['history'],invoices:['attachments']};
+const SUBF={rentals:['payments','attachments'],receivables:['repayments','attachments'],pettyCash:['topups'],cheques:['history'],invoices:['attachments'],tuition:['payments','installments']};
 const subKey=x=>x&&(x.id||x.fileName||((x.st||'')+'@'+(x.at||'')));
 function subDelTrack(coll,obj){const fs=SUBF[coll];if(!fs)return;const prev=S[coll].find(x=>x.id===obj.id);if(!prev)return;const del=new Set([...(prev._del||[]),...(obj._del||[])]);const n0=del.size;
  for(const f of fs){const now=new Set((obj[f]||[]).map(subKey));for(const x of prev[f]||[]){const k=subKey(x);if(k&&!now.has(k))del.add(f+':'+k)}}
@@ -596,7 +596,7 @@ function subMerge(coll,base,other){const fs=SUBF[coll];if(!fs)return null;const 
   if(fch){out[f]=arr;ch=true}}
  if(!ch)return null;out._del=[...del].slice(-500);return out}
 async function save(coll,obj,{touch=true,audit=touch}={}){const t=nowISO();if(audit)try{auditTrack(coll,obj,S[coll].find(x=>x.id===obj.id))}catch(_){}subDelTrack(coll,obj);if(!obj.createdAt)obj.createdAt=t;if(touch||!obj.updatedAt)obj.updatedAt=touch?t:obj.createdAt;if(obj.deletedAt===undefined)obj.deletedAt=null;
- const a=S[coll];const i=a.findIndex(x=>x.id===obj.id);if(i>=0)a[i]=obj;else a.push(obj);await persist(coll,obj);if(touch&&coll!=='users'&&typeof scheduleSync==='function')scheduleSync();if(typeof scheduleNotifs==='function'&&['rentals','recurring','cheques','receivables','contracts','invoices'].includes(coll))scheduleNotifs();return obj}
+ const a=S[coll];const i=a.findIndex(x=>x.id===obj.id);if(i>=0)a[i]=obj;else a.push(obj);await persist(coll,obj);if(touch&&coll!=='users'&&typeof scheduleSync==='function')scheduleSync();if(typeof scheduleNotifs==='function'&&['rentals','recurring','cheques','receivables','contracts','invoices','tuition'].includes(coll))scheduleNotifs();return obj}
 async function saveSettings(){await persist('meta',{key:'settings',value:S.settings})}
 async function addLog(type,fileName,details){const e={id:uid('log'),type,at:nowISO(),fileName,details};S.syncLog.push(e);await persist('syncLog',e)}
 const clone=o=>o?JSON.parse(JSON.stringify(o)):null;
@@ -763,7 +763,7 @@ function render(keep){
  try{if(['debts','debt','debtform'].includes(r)&&recLocked())v=vGate();
   else switch(r){case 'home':v=vHome();break;case 'projects':v=vProjects();break;case 'project':v=vProject(parts[1]);break;
   case 'invform':v=vInvForm(parts[1]||'new',q);break;case 'inv':v=vInv(parts[1]);break;case 'archive':v=vArchive(q);break;
-  case 'debts':v=vDebts();break;case 'debt':v=vDebt(parts[1]);break;case 'debtform':v=vDebtForm(parts[1]||'new',q);break;
+  case 'study':v=vStudy();break;case 'studyone':v=vStudyOne(parts[1]);break;case 'debts':v=vDebts();break;case 'debt':v=vDebt(parts[1]);break;case 'debtform':v=vDebtForm(parts[1]||'new',q);break;
   case 'vendors':v=vVendors(q);break;case 'more':v=vMore();break;case 'analytics':v=vAnalytics();break;
   case 'backup':v=vBackup(q);break;case 'settings':v=vSettings();break;case 'devices':v=vDevices();break;case 'trash':v=vTrash();break;case 'prices':v=vPrices(q);break;case 'recurring':case 'bills':v=vBills(q);break;case 'rents':v=vRents(q);break;case 'properties':v=vProperties();break;case 'occupancy':v=vOcc();break;case 'property':v=vProperty(parts[1]);break;case 'cheques':v=vCheques(q);break;case 'hub':v=vHub(parts[1]);break;case 'accounts':v=vAccounts(q);break;case 'account':v=vAccount(parts[1]);break;case 'recon':v=vRecon();break;case 'props':v=vProps(q);break;case 'aging':v=vAging();break;case 'vat':v=vVat(q);break;case 'diag':v=vDiag();break;case 'contracts':v=vContracts();break;case 'contract':v=vContract(parts[1]);break;case 'wealth':v=vWealth();break;case 'forecast':v=vForecast();break;case 'rent':v=vRent(parts[1]);break;default:v=vHome()}}
  catch(e){console.error(e);v={title:'خطأ',html:`<div class="card">حدث خطأ: ${esc(e.message)}</div>`,back:true}}
@@ -1328,6 +1328,7 @@ function notifPlan(){const H=num(S.settings.notifHour??9)||9;const out=[];const 
  for(const c of live('cheques')){if(!chqOpen(c))continue;if(c.dir==='out')add('qo'+c.id+c.dueDate,at(c.dueDate,-2),'شيك صادر يُصرف بعد يومين',`${c.party} · رقم ${c.number} · ${mt(num(c.amount))} · تأكد من الرصيد`,'#/cheques?dir=out');
   else if(c.status==='held')add('qi'+c.id+c.dueDate,at(c.dueDate),'موعد إيداع شيك',`${c.party} · رقم ${c.number}${c.bank?' · '+c.bank:''} · ${mt(num(c.amount))}`,'#/cheques')}
  for(const r of live('receivables')){if(r.status==='written_off')continue;const c=recCalc(r);if(c.remaining>0&&c.nextDue)add('d'+r.id+c.nextDue,at(c.nextDue),'قسط مستحق لك اليوم',`${r.debtorName} · ${mt(c.nextAmt)}`,'#/debt/'+r.id)}
+ if(!S.settings.hideStudy)for(const t of live('tuition'))for(const x of stCalc(t).sched)if(x.left>0.0005&&x.dueDate)add('tu'+t.id+x.id,at(x.dueDate,-1),'قسط دراسي غداً',`${t.person||''} · ${t.institution||''} · ${mt(x.left)}`,'#/studyone/'+t.id);
  for(const p of propsReg())for(const m of p.maint||[])if(m.nextDate)add('mp'+m.id+m.nextDate,at(m.nextDate,-1),'صيانة دورية غداً',`${m.name} · ${p.name}${num(m.estCost)?' · '+mt(num(m.estCost)):''}`,'#/property/'+p.id);
  for(const k of live('contracts')){const c=kCalc(k);if(c.releaseDate&&!k.retentionReleased)add('k'+k.id+c.releaseDate,at(c.releaseDate,-7),'افحص أعمال المقاول',`تنتهي فترة الصيانة لـ${k.contractor} بعد أسبوع. افحص العيوب قبل الإفراج عن ${mt(c.retHeld)}`,'#/contract/'+k.id)}
  return out.sort((a,b)=>a.at-b.at).slice(0,60)}
@@ -1431,6 +1432,86 @@ async function vcDo(){const r=VC;if(!r||!r.amount)return;
  const inv={id:uid('inv'),vendorId:v?v.id:null,vendorName:vn,category:r.category||'',invoiceNumber:'',date:today(),totalAmount:r.amount,subtotalAmount:null,taxAmount:null,currency:S.settings.currency,exchangeRate:1,paymentMethod:r.method||'cash',status:'paid',needsReview:!vn&&!r.category,
   tags:['إدخال صوتي'],pettyCashId:null,accountId:defAcc(r.method||'cash')||null,allocations:al,items:r.item?[{name:r.item,qty:1,unit:'',price:r.amount}]:[],warranty:{hasWarranty:false},attachments:[],notes:r.raw};
  await commit('invoices',inv,'تم حفظ المصروف');closeModal();location.hash='#/inv/'+inv.id}
+
+/* ================= الرسوم الدراسية ================= */
+const ST_WHO={self:['شخصي','user'],child:['الأولاد','baby'],wife:['الزوجة','heart']};
+const ST_STAGE={school:['مدرسة','school'],college:['كلية','book-open'],university:['جامعة','graduation-cap']};
+const ST_ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+const ST_LEVELS={school:['حضانة','روضة KG1','روضة KG2',...ST_ORD.map(x=>'الصف '+x)],
+ college:['السنة التأسيسية',...ST_ORD.slice(0,4).map(x=>'السنة '+x.replace(/^ال/,'ال')),'دبلوم','دبلوم متقدم','بكالوريوس'],
+ university:['السنة التأسيسية',...ST_ORD.slice(0,6).map(x=>'السنة '+x),'بكالوريوس','ماجستير','دكتوراه']};
+let STF='all';
+const acYear=(d=new Date())=>{const y=d.getFullYear();return d.getMonth()>=7?`${y}/${y+1}`:`${y-1}/${y}`};
+function stCalc(t){const total=r3(num(t.total));const paid=r3((t.payments||[]).reduce((a,p)=>a+num(p.amount),0));const remaining=r3(Math.max(0,total-paid));const td=today();
+ let cum=0;const sched=[...(t.installments||[])].filter(x=>num(x.amount)>0).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(x=>{const st=cum;cum=r3(cum+num(x.amount));const cov=r3(Math.min(num(x.amount),Math.max(0,paid-st)));const left=r3(num(x.amount)-cov);return{...x,amount:num(x.amount),cov,left,late:left>0.0005&&(x.dueDate||'9')<td}});
+ if(!sched.length&&remaining>0.0005&&t.dueDate)sched.push({id:'one',dueDate:t.dueDate,amount:total,cov:paid,left:remaining,late:t.dueDate<td});
+ const lateS=sched.filter(x=>x.late);const next=sched.find(x=>x.left>0.0005)||null;
+ const status=total>0&&remaining<=0.0005?'done':lateS.length?'late':'active';
+ return{total,paid,remaining,pct:total?Math.min(100,paid/total*100):0,sched,next,overdue:r3(lateS.reduce((a,x)=>a+x.left,0)),lateN:lateS.length,status}}
+const ST_ST={done:['مسددة بالكامل','ok'],late:['متأخر','bad'],active:['جارية','gray']};
+function stLvUpd(){const st=($('#st_stage')||{}).value||'school';const dl=$('#dl_stlv');if(dl)dl.innerHTML=(ST_LEVELS[st]||[]).map(x=>`<option value="${esc(x)}">`).join('')}
+function studyTile(){const A=live('tuition').filter(t=>!t.archived).map(t=>({t,c:stCalc(t)}));const rem=r3(A.reduce((a,x)=>a+x.c.remaining,0));const late=A.filter(x=>x.c.status==='late').length;const nx=A.map(x=>x.c.next).filter(Boolean).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
+ return hubTile('#/study','graduation-cap','الرسوم الدراسية',A.length?M(rem):'—',A.length?(late?`<b style="color:var(--bad)">${late} متأخر</b> · المتبقي`:nx?`القسط القادم ${esc(nx.dueDate)}`:'المتبقي من الرسوم'):'المدرسة والكلية والجامعة')}
+function stRow({t,c}){const st=ST_ST[c.status];return `<div class="li" data-act="open" data-h="#/studyone/${t.id}"><div class="thumb">${I((ST_STAGE[t.stage]||ST_STAGE.school)[1])}</div>
+ <div class="grow"><div class="t">${esc(t.person||'—')} · ${esc(t.institution||(ST_STAGE[t.stage]||[''])[0])}</div><div class="small muted">${(ST_WHO[t.who]||ST_WHO.child)[0]} · ${(ST_STAGE[t.stage]||ST_STAGE.school)[0]}${t.level?' · '+esc(t.level):''}${t.year?' · '+esc(t.year):''}</div>
+ <div class="bar" style="margin-top:6px;height:6px"><i class="g" style="width:${c.pct}%"></i></div></div>
+ <div style="text-align:left"><b>${M(c.remaining)}</b><div class="small muted">من ${fmt(c.total)}</div><span class="badge ${st[1]}">${c.status==='active'&&c.next?'القادم '+esc(c.next.dueDate):st[0]}</span></div></div>`}
+function vStudy(){const all=live('tuition').map(t=>({t,c:stCalc(t)}));const cnt=k=>all.filter(x=>k==='all'||(x.t.who||'child')===k).length;
+ const L0=all.filter(x=>STF==='all'||(x.t.who||'child')===STF);const Y=today().slice(0,4);
+ const tot=r3(L0.reduce((a,x)=>a+x.c.total,0)),paid=r3(L0.reduce((a,x)=>a+x.c.paid,0)),rem=r3(L0.reduce((a,x)=>a+x.c.remaining,0)),od=r3(L0.reduce((a,x)=>a+x.c.overdue,0));
+ const paidY=r3(L0.flatMap(x=>x.t.payments||[]).filter(p=>(p.date||'').startsWith(Y)).reduce((a,p)=>a+num(p.amount),0));
+ const list=[...L0].sort((a,b)=>(a.c.status==='done')-(b.c.status==='done')||((a.c.next||{}).dueDate||'9').localeCompare((b.c.next||{}).dueDate||'9'));
+ const per={};for(const x of L0){const k=(x.t.person||'—').trim();(per[k]=per[k]||{n:k,who:x.t.who,tot:0,paid:0,rem:0,c:0});per[k].tot+=x.c.total;per[k].paid+=x.c.paid;per[k].rem+=x.c.remaining;per[k].c++}
+ const up=L0.flatMap(x=>x.c.sched.filter(s=>s.left>0.0005&&dayDiff(s.dueDate)<=60).map(s=>({x,s}))).sort((a,b)=>a.s.dueDate.localeCompare(b.s.dueDate));
+ return{title:'الرسوم الدراسية',back:true,tab:'exp',html:`<div class="grid"><div class="stat"><div class="l">إجمالي الرسوم</div><div class="v">${M(tot)}</div><div class="small muted">${L0.length} سجل</div></div>
+ <div class="stat"><div class="l">المدفوع</div><div class="v" style="color:var(--ok)">${M(paid)}</div><div class="small muted">منه ${M(paidY)} في ${Y}</div></div>
+ <div class="stat"><div class="l">المتبقي</div><div class="v">${M(rem)}</div></div>
+ <div class="stat"><div class="l">المتأخر</div><div class="v" style="color:${od?'var(--bad)':'var(--ink)'}">${M(od)}</div></div></div>
+ <div class="chips scroll">${Object.entries({all:'الكل',...Object.fromEntries(Object.entries(ST_WHO).map(([k,v])=>[k,v[0]]))}).map(([k,v])=>`<button class="chip ${STF===k?'on':''}" data-act="stFilter" data-v="${k}">${v} (${cnt(k)})</button>`).join('')}</div>
+ <div class="btns" style="margin:0 0 12px"><button class="btn pri" data-act="stNew">${I('plus')} رسوم دراسية جديدة</button></div>
+ ${up.length?`<div class="card"><h3>${I('calendar-clock')} أقساط خلال 60 يوماً</h3>${up.map(({x,s})=>{const d=dayDiff(s.dueDate);return `<div class="li" data-act="open" data-h="#/studyone/${x.t.id}"><div class="thumb">${I('graduation-cap')}</div><div class="grow"><div class="t">${esc(x.t.person||'')} · ${esc(x.t.institution||'')}</div><div class="small muted nw">${esc(s.dueDate)}</div></div><b>${M(s.left)}</b> <span class="badge ${d<0?'bad':d<=7?'warn':'gray'}">${d<0?`متأخر ${-d} يوم`:d===0?'اليوم':`بعد ${d} يوم`}</span></div>`}).join('')}</div>`:''}
+ ${Object.keys(per).length>1?`<div class="card"><h3>حسب الشخص</h3><div class="scrollx"><table class="t"><tr><th>الاسم</th><th></th><th>السجلات</th><th>الرسوم</th><th>المدفوع</th><th>المتبقي</th></tr>${Object.values(per).sort((a,b)=>b.tot-a.tot).map(p=>`<tr><td><b>${esc(p.n)}</b></td><td class="small muted">${(ST_WHO[p.who]||ST_WHO.child)[0]}</td><td>${p.c}</td><td>${fmt(r3(p.tot))}</td><td>${fmt(r3(p.paid))}</td><td><b>${fmt(r3(p.rem))}</b></td></tr>`).join('')}</table></div></div>`:''}
+ <div class="card">${list.length?list.map(stRow).join(''):`<div class="empty"><div class="emptyic">${I('graduation-cap')}</div><h3>لا توجد رسوم دراسية ${STF==='all'?'بعد':'في هذا التصنيف'}</h3><p class="small">سجّل رسوم المدرسة أو الكلية أو الجامعة وأقساطها، وتابع ما دفعته وما تبقّى.</p></div>`}</div>
+ <div class="small muted">يمكن إخفاء هذا القسم من الإعدادات. الدفعات تُخصم من رصيد الحساب المختار وتدخل في توقّع السيولة.</div>`}}
+function vStudyOne(id){const t=byId('tuition',id);if(!t)return null;const c=stCalc(t);const st=ST_ST[c.status];const pays=[...(t.payments||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ return{title:t.person||'رسوم دراسية',back:true,tab:'exp',html:`<div class="card"><div class="hdr"><h2>${I((ST_STAGE[t.stage]||ST_STAGE.school)[1])} ${esc(t.person||'')}</h2><span class="badge ${st[1]}">${st[0]}</span></div>
+ <div class="small muted">${(ST_WHO[t.who]||ST_WHO.child)[0]} · ${(ST_STAGE[t.stage]||ST_STAGE.school)[0]}${t.institution?' '+esc(t.institution):''}${t.level?' · '+esc(t.level):''}${t.year?' · العام الدراسي '+esc(t.year):''}</div>
+ <div class="grid" style="margin:10px 0 4px"><div class="stat"><div class="l">قيمة الدراسة</div><div class="v">${M(c.total)}</div></div><div class="stat"><div class="l">المدفوع</div><div class="v" style="color:var(--ok)">${M(c.paid)}</div></div>
+ <div class="stat"><div class="l">المتبقي</div><div class="v">${M(c.remaining)}</div></div>${c.overdue?`<div class="stat"><div class="l">المتأخر</div><div class="v" style="color:var(--bad)">${M(c.overdue)}</div></div>`:''}</div>
+ <div class="bar"><i class="g" style="width:${c.pct}%"></i></div><div class="barinfo"><span class="pct">${Math.round(c.pct)}% مدفوع</span>${c.next?`<span class="badge ${c.next.late?'bad':'gray'}">القسط ${c.next.late?'المتأخر':'القادم'} ${esc(c.next.dueDate)} · ${M(c.next.left)}</span>`:''}</div>
+ ${t.notes?`<div class="small muted" style="margin-top:8px">${esc(t.notes)}</div>`:''}
+ <div class="btns">${c.remaining>0.0005?`<button class="btn pri" data-act="stPay" data-id="${t.id}">${I('banknote')} تسجيل دفعة</button>`:''}<button class="btn" data-act="stEdit" data-id="${t.id}">${I('pencil')} تعديل</button><button class="btn" data-act="stRenew" data-id="${t.id}" title="نسخ للعام الدراسي التالي بالمستوى التالي">${I('copy')} العام التالي</button><button class="btn danger" data-act="stDel" data-id="${t.id}" title="حذف">${I('trash-2')}</button></div></div>
+ <div class="card"><h3>جدول الأقساط</h3>${c.sched.length?c.sched.map((x,i)=>`<div class="sched"><span>القسط ${i+1} · <span class="nw">${esc(x.dueDate||'—')}</span></span><span>${M(x.amount)} ${x.left<=0.0005?'<span class="badge ok">مدفوع</span>':x.cov>0?`<span class="badge warn">مدفوع جزئياً · باقي ${fmt(x.left)}</span>`:x.late?'<span class="badge bad">متأخر</span>':'<span class="badge gray">قادم</span>'}</span></div>`).join(''):'<div class="small muted">بلا أقساط: مبلغ واحد. يمكنك تقسيطه من «تعديل».</div>'}</div>
+ <div class="card"><h3>الدفعات (${pays.length})</h3>${pays.length?pays.map(p=>`<div class="li" style="cursor:default"><div class="thumb" ${p.attachmentFileName?`data-thumb="${esc(p.attachmentFileName)}" data-act="view" data-fn="${esc(p.attachmentFileName)}" style="cursor:zoom-in"`:''}>${I('banknote')}</div>
+ <div class="grow"><div class="t">${M(p.amount)}</div><div class="small muted"><span class="nw">${esc(p.date)}</span> · ${esc(L.pay[p.paymentMethod]||'')}${p.accountId&&accName(p.accountId)?' · '+esc(accName(p.accountId)):''}${p.notes?' · '+esc(p.notes):''}</div></div>
+ <button class="btn sm" data-act="stPay" data-id="${t.id}" data-pid="${p.id}" title="تعديل">${I('pencil')}</button><button class="btn sm danger" data-act="stPayDel" data-id="${t.id}" data-pid="${p.id}" title="حذف">${I('trash-2')}</button></div>`).join(''):'<div class="small muted">لم تُسجَّل أي دفعة بعد.</div>'}</div>${auditCard('tuition',t)}`}}
+function stInstRows(list){return list.map(x=>`<div class="row sti" style="gap:8px;margin-bottom:6px" data-iid="${esc(x.id||'')}"><input type="date" class="sti_d" value="${esc(x.dueDate||'')}" style="flex:1"><input class="sti_a" inputmode="decimal" value="${x.amount===''||x.amount==null?'':esc(x.amount)}" placeholder="المبلغ" style="flex:1"></div>`).join('')}
+function stGenList(total,n,first,every){n=Math.max(1,n|0);const base=Math.floor(total/n*1000)/1000;const out=[];for(let i=0;i<n;i++)out.push({id:'',dueDate:addMonths(first,i*every),amount:i===n-1?r3(total-base*(n-1)):base});return out}
+function studyModal(t){const isNew=!t;t=t||{who:'child',stage:'school',year:acYear(),installments:[]};const names=[...new Set(live('tuition').map(x=>x.person).filter(Boolean))];
+ const inst=(t.installments||[]).length?t.installments:(num(t.total)?stGenList(num(t.total),3,today(),3):[]);
+ openModal(`<h3>${isNew?'رسوم دراسية جديدة':'تعديل الرسوم الدراسية'}</h3><div class="fg">
+ <label class="f"><span>لمن</span><select id="st_who">${opts(Object.fromEntries(Object.entries(ST_WHO).map(([k,v])=>[k,v[0]])),t.who||'child')}</select></label>
+ <label class="f"><span>اسم الطالب/ـة *</span><input id="st_person" list="dl_stp" value="${esc(t.person)}"><datalist id="dl_stp">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+ <label class="f"><span>نوع الدراسة</span><select id="st_stage">${opts(Object.fromEntries(Object.entries(ST_STAGE).map(([k,v])=>[k,v[0]])),t.stage||'school')}</select></label>
+ <label class="f"><span>المستوى الدراسي</span><input id="st_level" list="dl_stlv" value="${esc(t.level)}" placeholder="مثال: الصف الخامس"><datalist id="dl_stlv">${(ST_LEVELS[t.stage||'school']||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
+ <label class="f"><span>اسم المدرسة / الكلية / الجامعة</span><input id="st_inst" list="dl_sti" value="${esc(t.institution)}"><datalist id="dl_sti">${[...new Set(live('tuition').map(x=>x.institution).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+ <label class="f"><span>العام الدراسي</span><input id="st_year" value="${esc(t.year||acYear())}" placeholder="2026/2027"></label>
+ <label class="f"><span>قيمة الدراسة *</span><input id="st_total" inputmode="decimal" value="${esc(t.total??'')}"></label></div>
+ <div class="card" style="margin:8px 0;padding:10px"><div class="hdr"><b>الأقساط</b><span class="small muted">اتركها فارغة إن كانت دفعة واحدة</span></div>
+ <div class="fg"><label class="f"><span>عدد الأقساط</span><select id="st_n">${opts({'1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','8':'8','9':'9','10':'10','12':'12'},String((t.installments||[]).length||3))}</select></label>
+ <label class="f"><span>أول قسط</span><input type="date" id="st_first" value="${esc((inst[0]||{}).dueDate||today())}"></label>
+ <label class="f"><span>كل</span><select id="st_every">${opts({'1':'شهر','2':'شهرين','3':'3 أشهر','4':'4 أشهر','6':'6 أشهر'},'3')}</select></label></div>
+ <button type="button" class="btn sm" data-act="stGen">${I('refresh-cw')} توزيع القيمة على الأقساط</button><div id="st_rows" style="margin-top:8px">${stInstRows(inst)}</div></div>
+ <label class="f"><span>ملاحظات</span><input id="st_notes" value="${esc(t.notes)}"></label>
+ <div class="btns"><button class="btn pri" data-act="stSave" data-id="${esc(t.id||'')}">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`)}
+function stPayModal(t,p){window._repImg=null;const c=stCalc(t);openModal(`<h3>${p?'تعديل دفعة':'تسجيل دفعة'}: ${esc(t.person||'')}</h3>
+ <div class="small muted" style="margin-bottom:8px">${esc(t.institution||'')} · المتبقي ${M(r3(c.remaining+(p?num(p.amount):0)))}</div>
+ <div class="fg"><label class="f"><span>المبلغ المدفوع *</span><input id="rp_amt" inputmode="decimal" value="${p?p.amount:(c.overdue||(c.next?c.next.left:c.remaining)||'')}"></label>
+ <label class="f"><span>تاريخ الدفع</span><input type="date" id="rp_date" value="${esc(p?.date||today())}"></label>
+ <label class="f"><span>طريقة الدفع</span><select id="rp_pay">${opts(L.pay,p?.paymentMethod||'bank_transfer')}</select></label>${accSel('rp_acc',p?p.accountId:undefined,p?.paymentMethod||'bank_transfer','من حساب')}</div>
+ <label class="f"><span>ملاحظة</span><input id="rp_notes" value="${esc(p?.notes)}" placeholder="مثال: القسط الثاني"></label>
+ <div class="row" style="align-items:center"><div id="rpImg" class="thumb" ${p?.attachmentFileName?`data-thumb="${esc(p.attachmentFileName)}"`:''}>${I('receipt-text')}</div><label class="btn">صورة الإيصال<input type="file" accept="image/*" id="rp_file" hidden></label></div>
+ <div class="btns"><button class="btn pri" data-act="stPaySave" data-id="${t.id}" data-pid="${p?.id||''}">حفظ الدفعة</button><button class="btn" data-act="close">إلغاء</button></div>`)}
 
 /* ================= صيانة وتطوير الأصول ================= */
 const AKIND={maintenance:['صيانة','wrench','warn'],development:['تطوير وتحسين','paint-roller','vio'],operating:['تشغيل وخدمات','zap','gray']};
@@ -1556,7 +1637,7 @@ function vHub(k){const mk=today().slice(0,7);let title='',quick='',tiles=[];
   tiles=[hubTile('#/archive','search','الأرشيف والفواتير',M(mSp),'مصروف هذا الشهر'),hubTile('#/projects','folder','المشاريع',ps.length,bud?`استهلاك الميزانيات ${Math.round(sp/bud*100)}%`:'لا ميزانيات بعد'),
    hubTile('#/bills','calendar-check','الفواتير الشهرية',bm.rows.length?`${bm.paid.length} من ${bm.rows.length}`:'—',bm.rows.length?(bm.late.length?`<b style="color:var(--bad)">${bm.late.length} متأخرة</b> · المتبقي ${M(bm.openAmt)}`:`مدفوعة هذا الشهر · المتبقي ${M(bm.openAmt)}`):'أضف الكهرباء والماء والإنترنت'),
    hubTile('#/contracts','hammer','عقود المقاولين',ks.length,over?`<b style="color:var(--bad)">مدفوع مقدماً ${M(over)}</b>`:'الدفع مقابل الإنجاز'),
-   hubTile('#/vendors','handshake','الجهات والعُهد',live('vendors').length,'الموردون والمقاولون والعُهد النقدية'),hubTile('#/prices','tag','أسعار المواد',itemNames().length,'آخر سعر وأرخص مورد')]}
+   ...(S.settings.hideStudy?[]:[studyTile()]),hubTile('#/vendors','handshake','الجهات والعُهد',live('vendors').length,'الموردون والمقاولون والعُهد النقدية'),hubTile('#/prices','tag','أسعار المواد',itemNames().length,'آخر سعر وأرخص مورد')]}
  else if(k==='inc'){title='الدخل';const rs=live('rentals').map(r=>({r,c:rentCalc(r)}));const exp=r3(rs.filter(x=>!x.r.endedAt).reduce((t,x)=>t+x.c.amt/freqOf(x.r)[1],0));
   const col=r3(live('rentals').flatMap(r=>r.payments||[]).filter(p=>(p.date||'').startsWith(mk)).reduce((t,p)=>t+num(p.amount),0));const late=rs.filter(x=>x.c.status==='late').length;
   const recs=live('receivables').filter(r=>r.status!=='written_off');const out=r3(recs.reduce((t,r)=>t+recCalc(r).remaining,0));const qs=live('cheques').filter(c=>c.dir!=='out'&&chqOpen(c));const ag=agingData();const agT=r3(ag.reduce((t,r)=>t+r.tot,0));
@@ -1574,7 +1655,7 @@ function vHub(k){const mk=today().slice(0,7);let title='',quick='',tiles=[];
 /* ================= سجل التعديلات ================= */
 const AUD={invoices:{totalAmount:'المبلغ',status:'الحالة',date:'التاريخ',vendorName:'الجهة',paymentMethod:'طريقة الدفع',accountId:'الحساب',category:'التصنيف'},
  rentals:{rentAmount:'الإيجار',tenantName:'المستأجر',endDate:'نهاية العقد',endedAt:'إنهاء العقد',_paid:'إجمالي المدفوع'},receivables:{principalAmount:'المبلغ',debtorName:'المدين',_paid:'إجمالي المسدد',status:'الحالة'},
- cheques:{status:'الحالة',amount:'المبلغ',dueDate:'التاريخ',number:'الرقم'},contracts:{value:'قيمة العقد',_prog:'الإنجاز %',handoverDate:'التسليم',retentionReleased:'الإفراج عن الضمان'},accounts:{name:'الاسم',openingBalance:'الرصيد الافتتاحي',archived:'مؤرشف'}};
+ cheques:{status:'الحالة',amount:'المبلغ',dueDate:'التاريخ',number:'الرقم'},contracts:{value:'قيمة العقد',_prog:'الإنجاز %',handoverDate:'التسليم',retentionReleased:'الإفراج عن الضمان'},accounts:{name:'الاسم',openingBalance:'الرصيد الافتتاحي',archived:'مؤرشف'},tuition:{total:'قيمة الدراسة',_paid:'إجمالي المدفوع',level:'المستوى',year:'العام الدراسي',institution:'المؤسسة'}};
 function audVal(o,f){if(!o)return '';if(f==='_paid')return r3((o.payments||o.repayments||[]).reduce((t,p)=>t+num(p.amount),0));if(f==='_prog'){const ms=o.milestones||[];const W=ms.reduce((t,m)=>t+num(m.weight),0)||1;return Math.round(ms.reduce((t,m)=>t+num(m.weight)*Math.min(100,num(m.progress)),0)/W)}const v=o[f];return v==null?'':v}
 function auditTrack(coll,obj,prev){const A=AUD[coll];if(!A)return;const by=(typeof USER!=='undefined'&&USER&&USER.displayName)||'';const dev=PLAT==='mobile'?'الهاتف':PLAT==='desktop'?'الكمبيوتر':'المتصفح';
  if(!prev){if(!obj.createdBy)obj.createdBy=by;if(!obj._log)obj._log=[{at:nowISO(),by,dev,ch:[['+']]}];return}
@@ -1596,6 +1677,7 @@ function allMoves(){const out=[];const P=o=>out.push(o);
  for(const i of live('invoices'))if(i.status!=='commitment'&&!i.pettyCashId)P({acc:i.accountId||'',date:i.date||'',amt:-loc(i),t:i.vendorName||i.category||'فاتورة',s:i.category&&i.vendorName?i.category:'',h:'#/inv/'+i.id,key:'inv:'+i.id,cat:'inv',meth:i.paymentMethod,c:i.createdAt||''});
  for(const r of live('rentals'))for(const p of r.payments||[])P({acc:p.accountId||'',date:p.date||'',amt:num(p.amount),t:'إيجار: '+r.tenantName,s:rentUnit(r),h:'#/rent/'+r.id,key:'rp:'+r.id+':'+p.id,cat:'rent',meth:p.paymentMethod,c:p.createdAt||r.createdAt||''});
  for(const r of live('receivables'))for(const p of r.repayments||[])P({acc:p.accountId||'',date:p.date||'',amt:num(p.amount),t:'سداد دين: '+r.debtorName,s:'',h:'#/debt/'+r.id,key:'dp:'+r.id+':'+p.id,cat:'debt',meth:p.paymentMethod,c:p.createdAt||r.createdAt||''});
+ for(const t of live('tuition'))for(const p of t.payments||[])P({acc:p.accountId||'',date:p.date||'',amt:-num(p.amount),t:'رسوم دراسية: '+(t.person||''),s:t.institution||'',h:'#/studyone/'+t.id,key:'tu:'+t.id+':'+p.id,cat:'study',meth:p.paymentMethod,c:p.createdAt||t.createdAt||''});
  for(const pc of live('pettyCash'))for(const t of pc.topups||[])P({acc:t.accountId||'',date:t.date||'',amt:-num(t.amount),t:'تعبئة عُهدة: '+pc.name,s:'',h:'#/vendors',key:'pt:'+pc.id+':'+t.id,cat:'pc',meth:'cash',c:t.createdAt||pc.createdAt||''});
  for(const c of live('cheques'))if(c.status==='cleared'&&!c.rentalId&&!c.receivableId&&!(c.dir==='out'&&c.contractId))P({acc:c.accountId||'',date:c.clearedAt||c.dueDate||'',amt:(c.dir==='out'?-1:1)*num(c.amount),t:`شيك ${c.dir==='out'?'صادر لـ':'من '}${c.party}`,s:'رقم '+(c.number||''),h:'#/cheques',key:'cq:'+c.id,cat:'chq',meth:'cheque',c:c.createdAt||''});
  for(const x of live('txns')){if(x.kind==='transfer'){P({acc:x.from,date:x.date,amt:-num(x.amount),t:'تحويل إلى '+accName(x.to),s:x.note||'',key:'tx:'+x.id+':o',cat:'tx',tx:x.id,c:x.createdAt||''});P({acc:x.to,date:x.date,amt:num(x.amount),t:'تحويل من '+accName(x.from),s:x.note||'',key:'tx:'+x.id+':i',cat:'tx',tx:x.id,c:x.createdAt||''})}
@@ -1765,6 +1847,9 @@ function smartAlerts(){const out=[];const td=today();const invs=live('invoices')
  for(const p of propsReg()){for(const m of p.maint||[]){const d=planDue(m);if(d!=null&&d<=7){const u=m.unitId&&((p.units||[]).find(x=>x.id===m.unitId)||{}).name;push({k:'mp_'+m.id+'_'+m.nextDate,d:-12,ic:'wrench',cls:d<0?'r':'o',h:'#/property/'+p.id,t:`صيانة دورية: ${esc(m.name)}`,s:`${esc(p.name)}${u?' · '+esc(u):''}${num(m.estCost)?' · تقدير '+M(num(m.estCost)):''}`,chip:d<0?`متأخرة ${-d} يوم`:d===0?'اليوم':`بعد ${d} يوم`})}}
   const lv=(p.units||[]).filter(u=>!unitRental(p,u)).map(u=>({u,d:(()=>{const v=unitVacSince(p,u);const s0=v.since||(p.createdAt||'').slice(0,10);return s0?-dayDiff(s0):0})()})).filter(x=>x.d>30);
   if(lv.length)push({k:'vac_'+p.id+'_'+lv.length+'_'+today().slice(0,7),d:5,ic:'door-open',cls:'o',h:'#/occupancy',t:`${lv.length} وحدة شاغرة منذ أكثر من شهر في ${esc(p.name)}`,s:lv.slice(0,3).map(x=>esc(x.u.name)).join('، ')+(num(lv[0].u.rent)?` · فاقد شهري ${M(r3(lv.reduce((t,x)=>t+num(x.u.rent),0)))}`:''),chip:'شغور'})}
+ /* الرسوم الدراسية */
+ if(!S.settings.hideStudy)for(const t of live('tuition')){const c=stCalc(t);const n=c.next;if(!n)continue;const d=dayDiff(n.dueDate);const lim=Math.max(7,num(S.settings.dueDateReminderDaysBefore)||0);
+  if(d<=lim)push({k:'tu_'+t.id+'_'+n.id+'_'+r3(c.paid),d:d<0?-8:3,ic:'graduation-cap',cls:d<0?'r':'o',h:'#/studyone/'+t.id,t:`قسط دراسي: ${esc(t.person||'')} · ${esc(t.institution||'')}`,s:`${M(c.overdue||n.left)}${c.lateN>1?` · ${c.lateN} أقساط متأخرة`:''}`,chip:d<0?`متأخر ${-d} يوم`:d===0?'اليوم':`بعد ${d} يوم`})}
  /* 5) عقود المقاولين */
  for(const k of live('contracts').filter(k=>k.status!=='closed')){const c=kCalc(k);
   if(c.over)push({k:'over_'+k.id+'_'+Math.round(c.over),d:-40,ic:'hammer',cls:'r',h:'#/contract/'+k.id,t:`دفعت مقدماً للمقاول ${esc(k.contractor)}`,s:`المدفوع ${Math.round(c.paidPct)}% من العقد والإنجاز ${Math.round(c.prog)}%`,chip:M(c.over)});
@@ -1838,6 +1923,7 @@ function forecast(sc){const ms=fcMonths(),td=today();const idx=d=>{const m=(d||'
  const vIdx=new Set();for(const r of live('recurring')){if(r.active===false)continue;ms.forEach((m,k)=>{const p=billPeriod(r,m);if(p&&p.st!=='paid'){add(k,'outB',p.amt);if(p.inv)vIdx.add(p.inv.id)}})}
  for(const i of live('invoices'))if(i.status==='commitment'&&!vIdx.has(i.id))add(i.date||td,i.recurringId?'outB':'outC',loc(i));
  for(const p of propsReg())for(const m of p.maint||[]){if(!num(m.estCost)||!m.nextDate)continue;let d=m.nextDate;for(let g=0;g<60&&d.slice(0,7)<=ms[11];g++){add(d<td?0:d,'outC',num(m.estCost));d=addMonths(d,num(m.everyMonths)||12)}}
+ for(const t of live('tuition'))for(const x of stCalc(t).sched)if(x.left>0.0005)add(x.dueDate<td?0:x.dueDate,'outC',x.left);
  const heldK={};for(const c of live('cheques'))if(c.dir==='out'&&chqOpen(c)){add(c.dueDate||td,'outQ',num(c.amount));if(c.contractId)heldK[c.contractId]=(heldK[c.contractId]||0)+num(c.amount)}
  for(const k of live('contracts').filter(k=>k.status!=='closed')){const c=kCalc(k);add(0,'outK',Math.max(0,c.allowed-(heldK[k.id]||0)))}
  for(const w of live('wealth'))if(w.kind==='liability'&&num(w.monthly)>0){let left=num(w.value);for(let k=0;k<12&&left>0.0005;k++){const v=Math.min(num(w.monthly),left);add(k,'outL',v);left-=v}}
@@ -2393,6 +2479,7 @@ function vSettings(){const s=S.settings;return{title:'الإعدادات وال�
  <label class="f"><span>التنبيه قبل انتهاء الضمان (يوم)</span><input id="st_wd" inputmode="numeric" value="${esc(s.warrantyAlertDays)}"></label>
  <label class="f"><span>التذكير قبل استحقاق الديون (يوم)</span><input id="st_dd" inputmode="numeric" value="${esc(s.dueDateReminderDaysBefore)}"></label>
  <label class="f"><span>نسبة ضريبة القيمة المضافة (%)</span><input id="st_vat" inputmode="decimal" value="${esc(s.vatRate)}"></label></div>
+ <label class="chk"><input type="checkbox" id="st_study" ${s.hideStudy?'':'checked'}> إظهار قسم الرسوم الدراسية</label>
  <button class="btn pri" data-act="saveSettings">حفظ</button></div>
  <div class="card"><h3>المظهر</h3><div class="fg"><div class="f"><span>السمة</span><div class="seg" style="margin:0">${[['auto','حسب النظام'],['light','فاتح'],['dark','داكن']].map(([k,t])=>`<button data-act="setTheme" data-v="${k}" class="${(s.theme||'auto')===k?'on':''}">${t}</button>`).join('')}</div></div>
  <div class="f"><span>حجم الخط</span><div class="seg" style="margin:0">${[[1,'عادي'],[1.1,'كبير'],[1.2,'أكبر']].map(([k,t])=>`<button data-act="setFont" data-v="${k}" class="${num(s.fontScale||1)===k?'on':''}">${t}</button>`).join('')}</div></div></div></div>
@@ -2418,7 +2505,7 @@ function pinModal(key){openModal(`<h3>${key==='recPinHash'?'رمز PIN لقسم 
  <label class="f"><span>تأكيد الرمز</span><input id="pin2" type="password" inputmode="numeric" maxlength="12"></label>
  <div class="hint warn small">إذا نسيت الرمز فلا يمكن استعادته. صدّر نسخة احتياطية أولاً، فالنسخة لا تحمل الرمز.</div>
  <div class="btns"><button class="btn pri" data-act="pinSave" data-k="${key}">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);setTimeout(()=>$('#pin1').focus(),50)}
-const TRASH_NAME=(c,r)=>c==='accounts'?`حساب: ${r.name||''}`:c==='txns'?`قيد ${r.kind==='transfer'?'تحويل':''} ${r.amount||''}`:c==='cheques'?`شيك ${r.number||''} · ${r.party||''}`:c==='contracts'?`عقد مقاول: ${r.contractor||''}`:c==='wealth'?`${r.name||''}`:c==='recurring'?`فاتورة شهرية: ${r.name||''}`:c==='rentals'?`عقد: ${r.tenantName||''} · ${r.propertyName||''} ${r.unitName||''}`:c==='invoices'?`${r.vendorName||'فاتورة'} · ${r.date||''} · ${fmt(loc(r))}`:c==='receivables'?(masked()?'دين (مخفي)':`${r.debtorName} · ${fmt(r.principalAmount)}`):c==='users'?`${r.displayName} (@${r.username})`:r.name||r.id;
+const TRASH_NAME=(c,r)=>c==='tuition'?`رسوم دراسية: ${r.person||''} · ${r.institution||''}`:c==='accounts'?`حساب: ${r.name||''}`:c==='txns'?`قيد ${r.kind==='transfer'?'تحويل':''} ${r.amount||''}`:c==='cheques'?`شيك ${r.number||''} · ${r.party||''}`:c==='contracts'?`عقد مقاول: ${r.contractor||''}`:c==='wealth'?`${r.name||''}`:c==='recurring'?`فاتورة شهرية: ${r.name||''}`:c==='rentals'?`عقد: ${r.tenantName||''} · ${r.propertyName||''} ${r.unitName||''}`:c==='invoices'?`${r.vendorName||'فاتورة'} · ${r.date||''} · ${fmt(loc(r))}`:c==='receivables'?(masked()?'دين (مخفي)':`${r.debtorName} · ${fmt(r.principalAmount)}`):c==='users'?`${r.displayName} (@${r.username})`:r.name||r.id;
 function vTrash(){const items=[];for(const c of COLLS)for(const r of S[c])if(r.deletedAt&&!r.purged)items.push({c,r});items.sort((a,b)=>b.r.deletedAt.localeCompare(a.r.deletedAt));
  return{title:'سلة المحذوفات',back:true,tab:'more',html:`<div class="hint info small">تبقى العناصر المحذوفة هنا 30 يوماً قبل حذفها نهائياً، ويمكنك استعادتها في أي وقت خلال هذه المدة.</div>
  ${items.length?`<div class="btns" style="margin:0 0 12px"><button class="btn danger" data-act="emptyTrash">إفراغ السلة</button></div><div class="card">${items.map(({c,r})=>`<div class="li" style="cursor:default"><div class="grow"><div class="t">${esc(TRASH_NAME(c,r))}</div><div class="small muted">${L.one[c]} · حُذف ${esc(dt16(r.deletedAt))} · يُحذف نهائياً بعد ${Math.max(0,30-Math.floor((Date.now()-new Date(r.deletedAt))/864e5))} يوماً</div></div>
@@ -2770,6 +2857,24 @@ const ACT={
  propProjLinkSave:async el=>{const id=$('#ppl_sel').value;if(!id)return;await commit('projects',{...byId('projects',id),propertyId:el.dataset.p},'تم ربط المشروع');closeModal();rerender()},
  occXlsx:async()=>{const {U}=occData();deliver(await buildXlsx([{name:'الإشغال',rows:[['العقار','الوحدة','النوع','الحالة','المستأجر','الإيجار الشهري','بداية العقد','نهاية العقد','شاغرة منذ','أيام الشغور','الإيجار المعتاد','المتأخرات'],
   ...U.map(x=>[x.p.name,x.u.name,(UNIT_T[x.u.utype]||UNIT_T.other)[0],x.r?RENT_ST[x.c.status][0]:'شاغرة',x.r?x.r.tenantName:'',x.monthly||'',x.r?x.r.startDate||'':'',x.end||'',x.r?'':x.since||'',x.r?'':x.days,num(x.u.rent)||'',x.c?x.c.arrears:''])]}]),`occupancy_${stamp()}.xlsx`)},
+ stFilter:el=>{STF=el.dataset.v;rerender()},stNew:()=>studyModal(null),stEdit:el=>studyModal(byId('tuition',el.dataset.id)),
+ stGen:()=>{const tot=num($('#st_total').value);if(!(tot>0))return toast('أدخل قيمة الدراسة أولاً');const old=$$('#st_rows .sti').map(r=>r.dataset.iid);const L1=stGenList(tot,num($('#st_n').value)||1,$('#st_first').value||today(),num($('#st_every').value)||3).map((x,i)=>({...x,id:old[i]||''}));$('#st_rows').innerHTML=stInstRows(L1)},
+ stSave:async el=>{const person=$('#st_person').value.trim(),total=r3(num($('#st_total').value));if(!person)return toast('أدخل اسم الطالب');if(!(total>0))return toast('أدخل قيمة الدراسة');
+  const inst=$$('#st_rows .sti').map(r=>({id:r.dataset.iid||uid('si'),dueDate:$('.sti_d',r).value,amount:r3(num($('.sti_a',r).value))})).filter(x=>x.amount>0&&x.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+  const sum=r3(inst.reduce((a,x)=>a+x.amount,0));if(inst.length&&Math.abs(sum-total)>0.0005&&!await ask(`مجموع الأقساط ${mt(sum)} لا يساوي قيمة الدراسة ${mt(total)}. حفظ على أي حال؟`,{ok:'حفظ'}))return;
+  const old=el.dataset.id?byId('tuition',el.dataset.id):null;const t={...(old?clone(old):{id:uid('tu'),payments:[]}),who:$('#st_who').value,person,stage:$('#st_stage').value,level:$('#st_level').value.trim(),institution:$('#st_inst').value.trim(),year:$('#st_year').value.trim(),total,installments:inst,notes:$('#st_notes').value.trim(),dueDate:inst.length?'':(old&&old.dueDate)||today()};
+  await commit('tuition',t,'تم الحفظ');closeModal();if(old)rerender();else location.hash='#/studyone/'+t.id},
+ stPay:el=>{const t=byId('tuition',el.dataset.id);stPayModal(t,el.dataset.pid?(t.payments||[]).find(p=>p.id===el.dataset.pid):null)},
+ stPaySave:async el=>{const t=clone(byId('tuition',el.dataset.id));const amt=r3(num($('#rp_amt').value));if(!(amt>0))return toast('أدخل مبلغاً صحيحاً');const ps=t.payments||[];let p=el.dataset.pid?ps.find(x=>x.id===el.dataset.pid):null;if(!p){p={id:uid('tp'),createdAt:nowISO()};ps.push(p)}
+  Object.assign(p,{date:$('#rp_date').value||today(),amount:amt,paymentMethod:$('#rp_pay').value,notes:$('#rp_notes').value.trim(),accountId:($('#rp_acc')&&$('#rp_acc').value)||null});
+  if(window._repImg){const fn=`${p.id}_receipt.jpg`;await persistImage(fn,window._repImg);urlCache.delete(fn);urlCache.delete(fn+'#t');p.attachmentFileName=fn}
+  t.payments=ps;const c=stCalc(t);if(c.paid>c.total+0.0005&&!await ask(`إجمالي المدفوع (${mt(c.paid)}) سيتجاوز قيمة الدراسة (${mt(c.total)}). متابعة؟`))return;
+  await commit('tuition',t,c.remaining<=0.0005?'تم السداد بالكامل':'تم تسجيل الدفعة');closeModal();rerender()},
+ stPayDel:async el=>{if(!await ask('حذف هذه الدفعة؟',{ok:'حذف',danger:true}))return;const t=clone(byId('tuition',el.dataset.id));t.payments=(t.payments||[]).filter(p=>p.id!==el.dataset.pid);await commit('tuition',t,'تم الحذف');rerender()},
+ stDel:async el=>{if(!await ask('حذف سجل الرسوم الدراسية مع دفعاته؟ يمكن استرجاعه من السلة.',{ok:'حذف',danger:true}))return;await softDelete('tuition',el.dataset.id,'تم الحذف');location.hash='#/study'},
+ stRenew:async el=>{const o=byId('tuition',el.dataset.id);const lv=ST_LEVELS[o.stage]||[];const li=lv.indexOf(o.level);const yr=(o.year||'').replace(/(\d{4})\/(\d{4})/,(m,a,b)=>`${+a+1}/${+b+1}`)||acYear();
+  const t={id:uid('tu'),who:o.who,person:o.person,stage:o.stage,institution:o.institution,level:li>=0&&li<lv.length-1?lv[li+1]:o.level,year:yr,total:o.total,notes:'',payments:[],installments:(o.installments||[]).map(x=>({id:uid('si'),dueDate:addMonths(x.dueDate,12),amount:x.amount})),dueDate:o.dueDate?addMonths(o.dueDate,12):''};
+  await commit('tuition',t,'أُنشئ العام التالي، راجع القيمة والأقساط');location.hash='#/studyone/'+t.id;setTimeout(()=>studyModal(byId('tuition',t.id)),350)},
  propNew:()=>propModal(),propEdit:el=>propModal(byId('wealth',el.dataset.id)),
  unitRent:el=>{const p=byId('wealth',el.dataset.p),u=(p.units||[]).find(x=>x.id===el.dataset.u);rentModal({propertyId:p.id,propertyName:p.name,unitId:u.id,unitName:u.name,rentAmount:num(u.rent)||''})},
  ugAdd:()=>{const n=Math.max(1,Math.min(200,Math.round(num($('#ug_n').value)))),t=$('#ug_t').value,r=$('#ug_r').value.trim();const nm=UNIT_T[t][0];
@@ -2883,7 +2988,7 @@ const ACT={
  restore:async el=>{const r=byIdAny(el.dataset.c,el.dataset.id);await save(el.dataset.c,{...r,deletedAt:null});toast('تمت الاستعادة');rerender()},
  purge:async el=>{if(!await ask('حذف نهائي لا يمكن التراجع عنه؟',{ok:'حذف نهائي',danger:true}))return;await purgeRec(el.dataset.c,byIdAny(el.dataset.c,el.dataset.id));await gcImages();rerender()},
  emptyTrash:async()=>{if(!await ask('حذف كل محتويات السلة نهائياً؟',{ok:'إفراغ',danger:true}))return;for(const c of COLLS)for(const r of [...S[c]])if(r.deletedAt&&!r.purged)await purgeRec(c,r);await gcImages();toast('تم إفراغ السلة');rerender()},
- saveSettings:async()=>{Object.assign(S.settings,{currency:$('#st_cur').value.trim()||'ر.ع',decimalPlaces:num($('#st_dp').value),warningThresholdPercent:num($('#st_thr').value)||75,warrantyAlertDays:num($('#st_wd').value)||30,dueDateReminderDaysBefore:num($('#st_dd').value),vatRate:num($('#st_vat').value),maskReceivables:$('#st_mask').checked});
+ saveSettings:async()=>{Object.assign(S.settings,{currency:$('#st_cur').value.trim()||'ر.ع',decimalPlaces:num($('#st_dp').value),warningThresholdPercent:num($('#st_thr').value)||75,warrantyAlertDays:num($('#st_wd').value)||30,dueDateReminderDaysBefore:num($('#st_dd').value),vatRate:num($('#st_vat').value),maskReceivables:$('#st_mask').checked,hideStudy:$('#st_study')?!$('#st_study').checked:!!S.settings.hideStudy});buildSideNav();
   if(!(S.settings.currencies||[]).some(c=>c.code===S.settings.currency))S.settings.currencies.unshift({code:S.settings.currency,rate:1});mkNF();await saveSettings();toast('تم حفظ الإعدادات');rerender()},
  addCur:()=>{S.settings.currencies.push({code:'',rate:''});rerender()},rmCur:el=>{S.settings.currencies.splice(+el.dataset.i,1);rerender()},
  saveCur:async()=>{const list=$$('[data-cc][data-k=code]').map(i=>({code:i.value.trim(),rate:num($(`[data-cc="${i.dataset.cc}"][data-k=rate]`).value)})).filter(c=>c.code&&c.rate>0);
@@ -2959,7 +3064,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.r!=null&&RF){RF[t.dataset.r]=t.type==='checkbox'?t.checked:t.value;const k=t.dataset.r;
   if(k==='useInst'){if(RF.useInst&&!RF.installments.length)ACT.genInst();else{$('#instBox').innerHTML=instHTML();updInstSum()}}
   if(k==='linkedProjectId'){RF.linkedBudgetItemId='';rerender()}}
- else if(t.id==='rp_file'&&t.files[0]){window._repImg=await processImage(t.files[0],{doc:true});$('#rpImg').innerHTML=`<img src="${URL.createObjectURL(window._repImg)}" alt="">`}
+ else if(t.id==='st_stage')stLvUpd();else if(t.id==='st_who'){if($('#st_who').value==='self'&&!$('#st_person').value.trim()&&USER)$('#st_person').value=USER.displayName||''}else if(t.id==='rp_file'&&t.files[0]){window._repImg=await processImage(t.files[0],{doc:true});$('#rpImg').innerHTML=`<img src="${URL.createObjectURL(window._repImg)}" alt="">`}
  else if(t.dataset.ex!=null){EX[t.dataset.ex]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.ex==='scope'||t.dataset.ex==='p'){if(t.dataset.ex==='p')EX.i='';renderExScope()}else updExInfo()}
  else if(t.id==='importFile'){handleImport(t.files[0]);t.value=''}
  else if(t.id==='an_p')renderItemsCompare();
@@ -3361,19 +3466,19 @@ async function userSave(id){const pw=$('#um_pw').value;if(pw!==$('#um_pw2').valu
    تُفعَّل تلقائياً في برنامج وندوز وفي أي نافذة عرضها 1100 بكسل فأكثر، وتنطوي القائمة تلقائياً في النوافذ الضيقة. */
 const isDesk=()=>document.body.classList.contains('desk');
 const NAV=[['home','home','house','الرئيسية'],
- 'المصروفات',['projects','projects,project','folder','المشاريع'],['archive','archive,inv,invform','search','الأرشيف والفواتير'],['bills','bills,recurring','calendar-check','الفواتير الشهرية'],['contracts','contracts,contract','hammer','عقود المقاولين'],['vendors','vendors,prices','handshake','الجهات والعُهد'],
+ 'المصروفات',['projects','projects,project','folder','المشاريع'],['archive','archive,inv,invform','search','الأرشيف والفواتير'],['bills','bills,recurring','calendar-check','الفواتير الشهرية'],['contracts','contracts,contract','hammer','عقود المقاولين'],['study','study,studyone','graduation-cap','الرسوم الدراسية'],['vendors','vendors,prices','handshake','الجهات والعُهد'],
  'الدخل',['properties','properties,property','building-2','العقارات والوحدات'],['rents','rents,rent','key-round','الإيجارات'],['debts','debts,debt,debtform','hand-coins','الديون المستحقة لي'],['cheques','cheques','wallet-cards','الشيكات'],
  'أموالي',['accounts','accounts,account,recon','landmark','الحسابات'],['forecast','forecast','trending-up','توقّع السيولة'],['wealth','wealth','scale','صافي الثروة'],
  'التقارير',['analytics','analytics','chart-column','التحليلات'],['occupancy','occupancy','door-open','تقرير الإشغال'],['props','props','house','ربحية العقارات'],['aging','aging','hourglass','أعمار المتأخرات'],['vat','vat','file-text','ضريبة القيمة المضافة'],
  'النظام',['devices','devices,diag','cloud','المزامنة والأجهزة'],['backup','backup,trash','package','النسخ والتصدير'],['settings','settings,more','settings','الإعدادات']];
 /* المحور الذي تنتمي إليه كل صفحة (لتبويبات الهاتف) */
-const HUBOF={projects:'exp',project:'exp',archive:'exp',inv:'exp',invform:'exp',bills:'exp',recurring:'exp',contracts:'exp',contract:'exp',vendors:'exp',prices:'exp',
+const HUBOF={projects:'exp',project:'exp',archive:'exp',inv:'exp',invform:'exp',bills:'exp',recurring:'exp',contracts:'exp',contract:'exp',study:'exp',studyone:'exp',vendors:'exp',prices:'exp',
  properties:'inc',property:'inc',occupancy:'inc',rents:'inc',rent:'inc',debts:'inc',debt:'inc',debtform:'inc',cheques:'inc',aging:'inc',accounts:'money',account:'money',recon:'money',forecast:'money',wealth:'money',props:'money',vat:'money'};
 function deskLayout(){const want=PLAT==='desktop'||innerWidth>=1100;document.body.classList.toggle('desk',want);
  document.body.classList.toggle('navc',want&&(S.settings.navCollapsed||innerWidth<1180))}
 function buildSideNav(){const el=$('#sidenav');if(!el)return;
  el.innerHTML=`<div class="sn-head"><span class="sn-logo applogo" role="img" aria-label="فواتيري"></span><b class="sn-l">فواتيري</b><button class="sn-tog" data-act="navToggle" title="طي القائمة">${I('menu')}</button></div>
- <nav class="sn">${NAV.map(x=>typeof x==='string'?`<div class="sn-g"><span class="sn-l">${x}</span></div>`:(([h,r,i,t])=>`<a href="#/${h==='home'?'':h}" data-r="${r}" title="${t}"><span class="sn-i">${I(i)}</span><span class="sn-l">${t}</span></a>`)(x)).join('')}</nav>
+ <nav class="sn">${NAV.filter(x=>!(Array.isArray(x)&&x[0]==='study'&&S.settings.hideStudy)).map(x=>typeof x==='string'?`<div class="sn-g"><span class="sn-l">${x}</span></div>`:(([h,r,i,t])=>`<a href="#/${h==='home'?'':h}" data-r="${r}" title="${t}"><span class="sn-i">${I(i)}</span><span class="sn-l">${t}</span></a>`)(x)).join('')}</nav>
  <div class="sn-foot" id="snFoot"></div>`;updSideNav()}
 function updSideNav(){const r=parseHash().parts[0]||'home';$$('#sidenav .sn a').forEach(a=>a.classList.toggle('on',a.dataset.r.split(',').includes(r)));
  const f=$('#snFoot');if(f&&USER){const d=dirtyCount();f.innerHTML=`<a href="#/devices" class="sn-user" title="المزامنة والأجهزة"><span class="sn-i">${I(USER.role==='admin'?'shield-check':'user')}</span><span class="sn-l"><b>${esc(USER.displayName)}</b><small>${CLOUD_STATE.s==='offline'?'غير متصل':d?`${d} بانتظار المزامنة`:'متزامن'}</small></span></a>`}}
@@ -3422,6 +3527,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='cmdQ'&&e.key==='Enter'
  await ensureLogin();buildSideNav();
  if(appLockOn()){appLocked=true;$('#view').innerHTML='';await unlockGate();appLocked=false}
  if(!S.settings.seqResetV18){S.settings.seqResetV15=1;S.settings.seqResetV16=1;S.settings.seqResetV17=1;S.settings.seqResetV18=1;S.settings.cloudSeq=0;await saveSettings()}
+ if(!S.settings.seqResetV20){S.settings.seqResetV20=1;S.settings.cloudSeq=0;await saveSettings()}
  render();maybeNotify();startCloud();if(PLAT==='mobile')setTimeout(notifBoot,3500);setTimeout(()=>{if(!cloudTok())bgJobs();else setTimeout(()=>maybeAutoBackup(),20000)},4000);setInterval(bgJobs,30*60000);if(PLAT==='mobile'&&S.settings.pairing&&S.settings.autoSync!==false)setTimeout(()=>syncNow({silent:true}),1200);
  if(PLAT!=='browser'&&S.settings.autoUpdate!==false&&S.settings.lastUpdCheck!==today())setTimeout(()=>checkUpdates({silent:true}),4000)})();
 </script>
