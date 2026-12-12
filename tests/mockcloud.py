@@ -5,7 +5,25 @@ class Mock:
     u=s.sess.get(t)
     if not u: raise Exception('SESSION_INVALID')
     return s.users[u]
-  def uj(s,u): return {'id':u['id'],'username':u['username'],'displayName':u['dn'],'role':u['role'],'ws':u['ws'],'wsName':s.ws[u['ws']]}
+  def uj(s,u): return {'id':u['id'],'username':u['username'],'displayName':u['dn'],'role':u['role'],'ws':u['ws'],'wsName':s.ws[u['ws']],'perms':u.get('perms')}
+  # انعكاس fw.can_read في السحابة
+  def lvl(s,p,c): return 3 if p is None else int((p.get('c') or {}).get(c,0))
+  def ins(s,p,k,v): sc=p.get('scope') or {}; return k not in sc or (v is not None and v in sc[k])
+  def can_read(s,p,c,d,uid):
+    if p is None: return True
+    if s.lvl(p,c)<1: return False
+    if d.get('_owner')==uid: return True
+    sc=p.get('scope') or {}
+    if c=='tuition': return s.ins(p,'tuitionWho',d.get('who') or 'child')
+    if c=='accounts': return s.ins(p,'accounts',d.get('id'))
+    if c=='txns': return 'accounts' not in sc or any(v and s.ins(p,'accounts',v) for v in (d.get('accountId'),d.get('from'),d.get('to')))
+    if c=='pettyCash': return s.ins(p,'pettyCash',d.get('id'))
+    if c=='projects': return s.ins(p,'projects',d.get('id'))
+    if c=='budgetItems': return s.ins(p,'projects',d.get('projectId'))
+    if c=='invoices' and 'inv' in sc:
+      return bool(('pettyCash' in sc['inv'] and d.get('pettyCashId') and s.ins(p,'pettyCash',d.get('pettyCashId'))) or ('bills' in sc['inv'] and d.get('recurringId')) or ('projects' in sc['inv'] and any(s.ins(p,'projects',a.get('projectId')) for a in d.get('allocations') or [])))
+    return True
+  def img_ok(s,u,n): p=u.get('perms'); return p is None or any(k[0]==u['ws'] and not v.get('del') and n in json.dumps(v['data'],ensure_ascii=False) and s.can_read(p,v['coll'],v['data'],u['id']) for k,v in s.recs.items())
   def newsess(s,uid): t=secrets.token_hex(32); s.sess[t]=uid; return {'token':t,'user':s.uj(s.users[uid])}
   def call(s,fn,a):
     s.calls.append(fn)
@@ -22,26 +40,45 @@ class Mock:
       return s.newsess(u['id'])
     if fn=='fw_me': return s.uj(s.me(a['p_token']))
     if fn=='fw_logout': s.sess.pop(a['p_token'],None); return None
-    if fn=='fw_members': u=s.me(a['p_token']); return [{'id':x['id'],'username':x['username'],'displayName':x['dn'],'role':x['role'],'lastSeen':None} for x in s.users.values() if x['ws']==u['ws']]
+    if fn=='fw_members': u=s.me(a['p_token']); return [{'id':x['id'],'username':x['username'],'displayName':x['dn'],'role':x['role'],'perms':x.get('perms') if u['role']=='admin' or x['id']==u['id'] else None,'lastSeen':None} for x in s.users.values() if x['ws']==u['ws']]
     if fn=='fw_add_member':
       u=s.me(a['p_token'])
       if u['role']!='admin': raise Exception('ADMIN_ONLY')
-      uid=str(uuid.uuid4()); s.users[uid]={'id':uid,'username':a['p_username'].lower(),'dn':a['p_display'],'pw':a['p_password'],'role':a.get('p_role','user'),'ws':u['ws']}; return {'id':uid}
+      uid=str(uuid.uuid4()); s.users[uid]={'id':uid,'username':a['p_username'].lower(),'dn':a['p_display'],'pw':a['p_password'],'role':'admin' if a.get('p_role')=='admin' else 'user','perms':None if a.get('p_role')=='admin' else a.get('p_perms'),'ws':u['ws']}; return {'id':uid}
+    if fn=='fw_set_perms':
+      u=s.me(a['p_token'])
+      if u['role']!='admin': raise Exception('ADMIN_ONLY')
+      if a['p_user']==u['id']: raise Exception('CANNOT_LIMIT_SELF')
+      t=s.users[a['p_user']]; t['perms']=a.get('p_perms') if isinstance(a.get('p_perms'),dict) else None
+      if t['perms']: t['role']='user'
+      return {'ok':True}
     if fn=='fw_push':
-      u=s.me(a['p_token']); n=0
+      u=s.me(a['p_token']); n=0; dn=0; p=u.get('perms')
       for r in a['p_rows']:
-        if r['coll'] not in ('projects','budgetItems','vendors','invoices','receivables','pettyCash','recurring','rentals','cheques','contracts','wealth'): continue
-        k=(u['ws'],r['coll'],r['id']); cur=s.recs.get(k)
+        if r['coll'] not in ('projects','budgetItems','vendors','invoices','receivables','pettyCash','recurring','rentals','cheques','contracts','wealth','accounts','txns','tuition'): continue
+        k=(u['ws'],r['coll'],r['id']); cur=s.recs.get(k); d=dict(r['data']); dele=bool(r.get('deleted'))
+        if p is not None:
+          od=cur['data'] if cur else None
+          if od is None: d['_owner']=u['id']
+          elif '_owner' in od: d['_owner']=od['_owner']
+          else: d.pop('_owner',None)
+          lv=s.lvl(p,r['coll'])
+          ok=lv>=2 and s.can_read(p,r['coll'],d,u['id']) and (od is None or s.can_read(p,r['coll'],od,u['id'])) and (not dele or lv>=3 or od is None or od.get('_owner')==u['id'])
+          if not ok: dn+=1; continue
         if not cur or r['updated_at']>cur['upd']:
-          s.seq+=1; s.recs[k]={'coll':r['coll'],'data':r['data'],'upd':r['updated_at'],'seq':s.seq}; n+=1
-      return {'applied':n}
+          s.seq+=1; s.recs[k]={'coll':r['coll'],'data':d,'upd':r['updated_at'],'seq':s.seq,'del':dele}; n+=1
+      return {'applied':n,'denied':dn}
     if fn=='fw_pull':
       u=s.me(a['p_token']); since=a.get('p_since') or 0; lim=a.get('p_limit') or 500
-      rows=sorted([v for k,v in s.recs.items() if k[0]==u['ws'] and v['seq']>since],key=lambda v:v['seq'])[:lim]
-      return {'rows':[{'coll':v['coll'],'data':v['data']} for v in rows],'last':rows[-1]['seq'] if rows else since,'more':len(rows)==lim}
-    if fn=='fw_img_names': u=s.me(a['p_token']); return [k[1] for k in s.imgs if k[0]==u['ws']]
+      rows=sorted([v for k,v in s.recs.items() if k[0]==u['ws'] and v['seq']>since],key=lambda v:v['seq'])[:lim]; p=u.get('perms')
+      ok=lambda v: p is None or (v.get('del') and s.lvl(p,v['coll'])>0) or s.can_read(p,v['coll'],v['data'],u['id'])
+      return {'rows':[{'coll':v['coll'],'data':v['data']} for v in rows if ok(v)],'last':rows[-1]['seq'] if rows else since,'more':len(rows)==lim}
+    if fn=='fw_img_names': u=s.me(a['p_token']); return [k[1] for k in s.imgs if k[0]==u['ws'] and s.img_ok(u,k[1])]
     if fn=='fw_img_put': u=s.me(a['p_token']); s.imgs.setdefault((u['ws'],a['p_name']),a['p_b64']); return {'ok':True}
-    if fn=='fw_img_get': u=s.me(a['p_token']); return {'b64':s.imgs[(u['ws'],a['p_name'])]}
+    if fn=='fw_img_get':
+      u=s.me(a['p_token'])
+      if not s.img_ok(u,a['p_name']): raise Exception('NOT_FOUND')
+      return {'b64':s.imgs[(u['ws'],a['p_name'])]}
     if fn=='fw_qr_request': i=str(uuid.uuid4()); sec=secrets.token_hex(16); s.qr[i]={'sec':sec,'user':None,'used':False,'kind':'login'}; return {'id':i,'secret':sec}
     if fn=='fw_qr_grant': u=s.me(a['p_token']); i=str(uuid.uuid4()); sec=secrets.token_hex(16); s.qr[i]={'sec':sec,'user':u['id'],'used':False,'kind':'grant'}; return {'id':i,'secret':sec}
     if fn=='fw_qr_approve':

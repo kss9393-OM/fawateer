@@ -1,0 +1,69 @@
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))
+import asyncio,json
+from playwright.async_api import async_playwright
+from mockcloud import M,route
+URL='file://'+os.path.abspath(os.path.join(HERE,'..','web','dist','index.html'))
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(); errs=[]
+    async def mk(mobile):
+      ctx=await b.new_context(viewport={'width':400 if mobile else 1300,'height':860}); pg=await ctx.new_page()
+      await pg.route('https://tcwurdqdgqjohelgpvtp.supabase.co/**',route)
+      await pg.route('https://raw.githubusercontent.com/**',lambda r:r.abort())
+      await pg.route('https://github.com/**',lambda r:r.abort())
+      if mobile: await pg.add_init_script("window.Capacitor={isNativePlatform:()=>true,Plugins:{}}")
+      pg.on('pageerror',lambda e:errs.append(('PH' if mobile else 'PC')+' '+str(e)))
+      await pg.goto(URL); await pg.wait_for_timeout(500); await pg.evaluate("$('#inSkip')&&$('#inSkip').click()"); await pg.wait_for_timeout(600); return pg
+    async def sync(pg): await pg.evaluate("window._meAt=0;syncNow({silent:true})"); await pg.wait_for_timeout(2500)
+    pc=await mk(False); E=pc.evaluate
+    await pc.click('[data-act=authMode][data-m=signup]'); await pc.wait_for_timeout(200)
+    await pc.fill('#au_name','خالد'); await pc.fill('#au_ws','العائلة'); await pc.fill('#au_user','khaled'); await pc.fill('#au_pw','secret1'); await pc.fill('#au_pw2','secret1')
+    await pc.click('[data-act=authCreate]'); await pc.wait_for_timeout(1500)
+    await pc.click('[data-act=demo]'); await pc.wait_for_timeout(5000)
+    await E("""(async()=>{await save('accounts',{id:'acc_b',name:'بنك مسقط',type:'bank',openingBalance:5000,openingDate:'2026-01-01'});
+      await save('tuition',{id:'tu_k',who:'child',person:'سارة',stage:'school',level:'الصف الخامس',institution:'مدرسة الرواد',year:'2026/2027',total:1200,installments:[{id:'i1',dueDate:addMonths(today(),1),amount:600},{id:'i2',dueDate:addMonths(today(),4),amount:600}],payments:[]});
+      await save('tuition',{id:'tu_me',who:'self',person:'خالد',stage:'university',level:'ماجستير',institution:'الجامعة',year:'2026/2027',total:3000,installments:[],payments:[]})})()""")
+    # إنشاء مصروف البيت من الواجهة
+    await E("location.hash='#/household'"); await pc.wait_for_timeout(300); await pc.click('[data-act=hhNew]'); await pc.wait_for_timeout(200)
+    await pc.fill('#hh_bud','300'); await pc.fill('#hh_holder','مريم'); await pc.fill('#hh_amt','300'); await pc.select_option('#hh_acc','acc_b'); await pc.click('[data-act=hhSave]'); await pc.wait_for_timeout(500)
+    hh=await E("hhList()[0].id"); print('hh created', await E("(p=>[p.monthlyBudget,pcCalc(p).funded])(hhList()[0])"), 'bank', await E("accBalances()['acc_b']"))
+    await E("closeModal();save('invoices',{id:'inv_admin_hh',vendorName:'لولو',category:'مقاضي وبقالة',date:today(),totalAmount:40,currency:S.settings.currency,exchangeRate:1,status:'paid',pettyCashId:hhList()[0].id,allocations:[],attachments:[],tags:[]})"); await sync(pc)
+    print('admin cloud recs', len(M.recs)>20)
+    # إضافة الزوجة بصلاحية العائلة
+    await E("location.hash='#/settings'"); await pc.wait_for_timeout(1200); await pc.click('[data-act=newUser]'); await pc.wait_for_timeout(200)
+    print('default role', await pc.input_value('#um_role'))
+    await pc.fill('#um_name','مريم'); await pc.fill('#um_user','maryam'); await pc.fill('#um_pw','secret2'); await pc.fill('#um_pw2','secret2'); await pc.click('[data-act=userSave]'); await pc.wait_for_timeout(1200)
+    w=next(u for u in M.users.values() if u['username']=='maryam'); print('wife perms', w['perms']['tpl'], w['perms']['scope'])
+    print('member label', await E("$('#membersCard').innerText.includes('العائلة')"))
+    await pc.click('[data-act=permEdit]'); await pc.wait_for_timeout(300); await pc.screenshot(path='f_perm.png'); await E("closeModal()")
+    # هاتف الزوجة
+    ph=await mk(True); P=ph.evaluate
+    await ph.fill('#au_user','maryam'); await ph.fill('#au_pw','secret2'); await ph.click('[data-act=authLogin]'); await ph.wait_for_timeout(3500)
+    print('wife data', await P("({inv:live('invoices').length,inv_ok:live('invoices').every(i=>i.pettyCashId||i.recurringId),projects:live('projects').length,debts:live('receivables').length,acc:live('accounts').length,tu:live('tuition').map(t=>t.person).join(','),pc:live('pettyCash').map(p=>p.name).join(','),rec:live('recurring').length})"))
+    print('wife nav', await P("navList().filter(Array.isArray).map(x=>x[0]).join(',')"))
+    await P("location.hash='#/debts'"); await ph.wait_for_timeout(300); print('debts route', await P("$('#view').innerText.includes('غير متاح')"))
+    await P("location.hash='#/'"); await ph.wait_for_timeout(400)
+    print('wife home', await P("$('#view').innerText.includes('مصروف البيت')"), 'tabs', await P("[getComputedStyle($('a[data-tab=inc]')).display,getComputedStyle($('a[data-tab=exp]')).display]"))
+    await P("closeModal()"); await ph.wait_for_timeout(200)
+    await ph.click('#view [data-act=hhAdd]'); await ph.wait_for_timeout(300); await ph.click('[data-act=hhCat][data-v="خضار وفواكه"]'); await ph.fill('#hh_amt','12.5'); await ph.fill('#hh_vendor','سوق الخضار'); await ph.click('[data-act=hhAddSave]'); await ph.wait_for_timeout(500)
+    await ph.screenshot(path='f_wife_home.png')
+    mine=await P("live('invoices').find(i=>i.vendorName==='سوق الخضار')"); print('wife expense', mine['_owner']==w['id'], mine['category'], mine['pettyCashId']==hh)
+    # محاولات غير مسموحة من الواجهة
+    print('wife delete admin', await P("(async()=>{const i=byId('invoices','inv_admin_hh');if(!i)return 'none';await softDelete('invoices',i.id,'x');return !!byId('invoices',i.id)})()"))
+    print('wife self tuition opts', await P("(()=>{studyModal(null);const o=$$('#st_who option').map(x=>x.value).join(',');closeModal();return o})()"))
+    await P("location.hash='#/studyone/tu_k'"); await ph.wait_for_timeout(300); await P("closeModal()"); await ph.click('[data-act=stPay]'); await ph.wait_for_timeout(300); await ph.fill('#rp_amt','600'); await ph.click('[data-act=stPaySave]'); await ph.wait_for_timeout(500)
+    await sync(ph); print('wife push denied?', 'none')
+    await sync(pc)
+    print('admin sees', await E("[!!live('invoices').find(i=>i.vendorName==='سوق الخضار'),stCalc(byId('tuition','tu_k')).paid,hhMonth(hhList()[0],today().slice(0,7)).spent]"), 'log', await E("S.syncLog.some(l=>l.type==='sync'&&(l.msg||l.detail||JSON.stringify(l)).includes('مصروف جديد'))"))
+    await E("location.hash='#/household'"); await pc.wait_for_timeout(500); await pc.screenshot(path='f_household.png', full_page=True)
+    # تغيير الصلاحية إلى «مشاهد فقط» ثم إعادتها
+    await E("location.hash='#/settings'"); await pc.wait_for_timeout(1200); await pc.click('[data-act=permEdit]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permTpl][data-v=viewer]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permSave]'); await pc.wait_for_timeout(800)
+    print('server perms', w['perms']['tpl'])
+    await P("window._meAt=0;syncNow({silent:true})"); await ph.wait_for_timeout(5000)
+    print('viewer data', await P("[USER.perms.tpl,live('receivables').length>0,live('projects').length>0]"), 'viewer write', await P("(async()=>{await commit('projects',{...live('projects')[0],name:'x'},'x');return live('projects')[0].name!=='x'})()"))
+    await E("location.hash='#/settings'"); await pc.wait_for_timeout(1200); await pc.click('[data-act=permEdit]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permTpl][data-v=family]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permSave]'); await pc.wait_for_timeout(800)
+    await P("window._meAt=0;syncNow({silent:true})"); await ph.wait_for_timeout(5000)
+    print('back to family', await P("[USER.perms.tpl,live('receivables').length,live('projects').length,live('invoices').some(i=>i.vendorName==='سوق الخضار')]"))
+    print('ERR',errs); await b.close()
+asyncio.run(main())

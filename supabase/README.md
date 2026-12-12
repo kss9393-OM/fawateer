@@ -17,3 +17,8 @@
 - الدالة `fw_ping()` تحدّث سطراً واحداً في `fw.heartbeat` ولا تُرجع بيانات.
 - سير العمل `.github/workflows/keepalive.yml` يستدعيها مرتين يومياً (07:17 و 19:47 بتوقيت مسقط)، ويُشغَّل يدوياً من تبويب Actions عند الحاجة.
 - إن فشل الاتصال ثلاث مرات يفشل التشغيل فيصل بريد تنبيه من GitHub. حينها افتح لوحة Supabase واضغط Restore.
+
+## صلاحيات الأعضاء (2.2)
+- عمود `fw.users.perms` (jsonb). القيمة null تعني صلاحية كاملة. الشكل: `{tpl, c:{coll:0..3}, scope:{tuitionWho, pettyCash, accounts, projects, inv}}`.
+- `fw.can_read(perms, coll, data, uid)` تقرر ما يُرسل في `fw_pull` وما يُقبل في `fw_push`، وتُطبَّق على الصور عبر `fw.img_ok`. الحقل `_owner` يُختم من السحابة على كل سجل جديد يضيفه عضو محدود.
+- `fw_set_perms(token, user, perms)` للمدير فقط. `fw_add_member` يقبل `p_perms`.
