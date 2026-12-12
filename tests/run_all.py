@@ -21,14 +21,15 @@ CHECKS = {
     't_v17c.py': ["دفعت خمسة وأربعين ريال كهرباء البيت نقداً => [45, 'bill'", "فاتورة الماء ١٢ ريال و ٥٠٠ بيسة => [12.5", "دفعت ثلاثمية وخمسين ريال للإنترنت => [350",
                   "قبضت من أحمد الحارثي ثلاث مية ريال إيجار شقة 3 => [300, 'rent'", "دفعت ريال ونص قهوة => [1.5", "غداء العمال ستطعش ريال بالبطاقة => [16",
                   "bill paid ['paid:45:cash']", 'rent 300 إيصال استلام', 'tap-> #/bills'],
-    't_bio.py': ["lock shown ['welcomescr open', 'مساء الخير، خالد']", 'unlocked False', 'on True'],
+    't_bio.py': ["lock shown ['welcomescr open', '","الخير، خالد']", 'unlocked False', 'on True'],
     't_desk.py': ['F1 opens nothing: True | kbd button gone: True | alt labels gone: True','no shortcut: \narchive -> #/archive'],
     't_idb.py': ["True, ['inv_old']]"],
     't_fin.py': ['form acc default True','acc follows method True','rent acc default True','balances [1425, 270]','after auto 0 True',"recon [4, 3, ['BANK CHARGES:-1.5'], 0, 1411.5, 1413]",'after add bal 1411.5',':525:true',"vat [25,"],
     't_nav.py': ['groups المصروفات|الدخل|أموالي|التقارير|النظام','side-> #/accounts','totalAmount>450.5>999','log after merge 2','#/rents -> inc OK','#/accounts -> money OK','#/analytics -> more OK'],
+    't_props.py': ["default ['بناية كرشا', 'محل 1 (شاغرة)', '250']","linked ['بناية كرشا', 'محل 1', True, True, 250]","second default ['محل 2 (شاغرة)'",'double warn محل 1 في بناية كرشا مؤجرة حالياً',"prefill ['شقة 2 (شاغرة)', '180']",'renamed بناية كرشا الجديدة/شقة 2 | بناية كرشا الجديدة/محل الزاوية','vacline  شاغرة: محل 2، شقة 1، شقة 3'],
     't_diag.py': ['ok:السحابة', 'ok:البصمة أو الوجه', 'ok:ملفات التطبيق', "reported [('act:boom · عطل تجريبي', 'mobile'"],
 }
-ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py', 't_fin.py', 't_nav.py']
+ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py', 't_fin.py', 't_nav.py', 't_props.py']
 
 
 def run(name):

@@ -469,6 +469,17 @@ body.desk.navc .sn-g{padding:4px 0;margin:6px 12px 2px;border-top:1px solid var(
 .hubt .t{font-weight:600}.hubt .v{font-size:19px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}.hubt .v.bad{color:var(--bad)}
 details.audit summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none}details.audit summary::-webkit-details-marker{display:none}
 .aud{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px}.aud:first-of-type{margin-top:8px}.audf{color:var(--muted)}
+
+/* ===== العقارات والوحدات ===== */
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.uchip{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-align:start;cursor:pointer;font:inherit;min-width:0}
+.uchip .i{width:20px;height:20px;flex:none}.uchip span{display:flex;flex-direction:column;min-width:0}.uchip b{font-size:13.5px}.uchip small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uchip.ok{border-color:#a6dcc3;background:#f1faf5}.uchip.ok .i{color:var(--ok)}.uchip.due{border-color:#fedf89;background:#fffaeb}.uchip.due .i{color:var(--warn)}.uchip.late{border-color:#fecdca;background:#fef3f2}.uchip.late .i{color:var(--bad)}
+.uchip.vac{border-style:dashed;color:var(--muted)}.uchip.vac:hover{border-color:var(--pri);color:var(--pri)}.uchip.vac small{color:var(--pri)}
+html.dark .uchip.ok{background:#0f2e22;border-color:#1d5a40}html.dark .uchip.due{background:#33240f;border-color:#5a4318}html.dark .uchip.late{background:#3a1712;border-color:#5f2a20}
+.ugen{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px;padding:8px;border-radius:8px;background:var(--bg)}
+.urow{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}.urow input,.urow select{min-width:0}.uhead{margin-bottom:2px}
+.vacline{margin:-4px 0 8px;color:var(--muted)}.vacline .i{width:15px;height:15px;vertical-align:-3px}
 </style>
 </head>
 <body>
@@ -484,7 +495,23 @@ details.audit summary{cursor:pointer;display:flex;align-items:center;gap:8px;fon
   <circle cx="12" cy="12" r="2" />
   <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
   <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-  <rect width="20" height="14" x="2" y="6" rx="2" /></symbol><symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v4" />
+  <rect width="20" height="14" x="2" y="6" rx="2" /></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+  <path d="M10 6h4" />
+  <path d="M10 10h4" />
+  <path d="M10 14h4" />
+  <path d="M10 18h4" /></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+  <path d="M9 22v-4h6v4" />
+  <path d="M8 6h.01" />
+  <path d="M16 6h.01" />
+  <path d="M12 6h.01" />
+  <path d="M12 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 10h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 10h.01" />
+  <path d="M8 14h.01" /></symbol><symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v4" />
   <path d="M16 2v4" />
   <rect width="18" height="18" x="3" y="4" rx="2" />
   <path d="M3 10h18" />
@@ -520,7 +547,11 @@ details.audit summary{cursor:pointer;display:flex;align-items:center;gap:8px;fon
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
   <path d="M5 21h14" /></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" />
   <path d="M3 5V19A9 3 0 0 0 21 19V5" />
-  <path d="M3 12A9 3 0 0 0 21 12" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="M3 12A9 3 0 0 0 21 12" /></symbol><symbol id="i-door-open" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14" />
+  <path d="M2 20h3" />
+  <path d="M13 20h9" />
+  <path d="M10 12v.01" />
+  <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
   <polyline points="7 10 12 15 17 10" />
   <line x1="12" x2="12" y1="15" y2="3" /></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
   <circle cx="12" cy="5" r="1" />
@@ -606,7 +637,9 @@ details.audit summary{cursor:pointer;display:flex;align-items:center;gap:8px;fon
   <path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
   <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
   <polyline points="16 17 21 12 16 7" />
-  <line x1="21" x2="9" y1="12" y2="12" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12" />
+  <line x1="21" x2="9" y1="12" y2="12" /></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+  <path d="M15 5.764v15" />
+  <path d="M9 3.236v15" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12" />
   <line x1="4" x2="20" y1="6" y2="6" />
   <line x1="4" x2="20" y1="18" y2="18" /></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
   <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
@@ -688,7 +721,11 @@ details.audit summary{cursor:pointer;display:flex;align-items:center;gap:8px;fon
   <path d="M20 3v4" />
   <path d="M22 5h-4" />
   <path d="M4 17v2" />
-  <path d="M5 18H3" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+  <path d="M5 18H3" /></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+  <path d="M2 7h20" />
+  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
   <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" />
   <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
   <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -715,7 +752,10 @@ details.audit summary{cursor:pointer;display:flex;align-items:center;gap:8px;fon
   <path d="M10 2v2" />
   <path d="M7 8H3" />
   <path d="M21 16h-4" />
-  <path d="M11 3H9" /></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" />
+  <path d="M11 3H9" /></symbol><symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z" />
+  <path d="M6 18h12" />
+  <path d="M6 14h12" />
+  <rect width="12" height="12" x="6" y="10" /></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" />
   <path d="M2 8.82a15 15 0 0 1 20 0" />
   <path d="M5 12.859a10 10 0 0 1 14 0" />
   <path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
@@ -13417,7 +13457,7 @@ function render(keep){
   case 'invform':v=vInvForm(parts[1]||'new',q);break;case 'inv':v=vInv(parts[1]);break;case 'archive':v=vArchive(q);break;
   case 'debts':v=vDebts();break;case 'debt':v=vDebt(parts[1]);break;case 'debtform':v=vDebtForm(parts[1]||'new',q);break;
   case 'vendors':v=vVendors(q);break;case 'more':v=vMore();break;case 'analytics':v=vAnalytics();break;
-  case 'backup':v=vBackup(q);break;case 'settings':v=vSettings();break;case 'devices':v=vDevices();break;case 'trash':v=vTrash();break;case 'prices':v=vPrices(q);break;case 'recurring':case 'bills':v=vBills(q);break;case 'rents':v=vRents(q);break;case 'cheques':v=vCheques(q);break;case 'hub':v=vHub(parts[1]);break;case 'accounts':v=vAccounts(q);break;case 'account':v=vAccount(parts[1]);break;case 'recon':v=vRecon();break;case 'props':v=vProps(q);break;case 'aging':v=vAging();break;case 'vat':v=vVat(q);break;case 'diag':v=vDiag();break;case 'contracts':v=vContracts();break;case 'contract':v=vContract(parts[1]);break;case 'wealth':v=vWealth();break;case 'forecast':v=vForecast();break;case 'rent':v=vRent(parts[1]);break;default:v=vHome()}}
+  case 'backup':v=vBackup(q);break;case 'settings':v=vSettings();break;case 'devices':v=vDevices();break;case 'trash':v=vTrash();break;case 'prices':v=vPrices(q);break;case 'recurring':case 'bills':v=vBills(q);break;case 'rents':v=vRents(q);break;case 'properties':v=vProperties();break;case 'property':v=vProperty(parts[1]);break;case 'cheques':v=vCheques(q);break;case 'hub':v=vHub(parts[1]);break;case 'accounts':v=vAccounts(q);break;case 'account':v=vAccount(parts[1]);break;case 'recon':v=vRecon();break;case 'props':v=vProps(q);break;case 'aging':v=vAging();break;case 'vat':v=vVat(q);break;case 'diag':v=vDiag();break;case 'contracts':v=vContracts();break;case 'contract':v=vContract(parts[1]);break;case 'wealth':v=vWealth();break;case 'forecast':v=vForecast();break;case 'rent':v=vRent(parts[1]);break;default:v=vHome()}}
  catch(e){console.error(e);v={title:'خطأ',html:`<div class="card">حدث خطأ: ${esc(e.message)}</div>`,back:true}}
  if(!v)v={title:'غير موجود',html:'<div class="card empty">العنصر غير موجود، وربما نُقل إلى سلة المحذوفات.</div>',back:true};
  $('#title').textContent=v.title;document.title=v.title+' · فواتيري';$('#backBtn').hidden=!v.back;$('#fab').hidden=!v.fab;
@@ -14079,6 +14119,58 @@ async function vcDo(){const r=VC;if(!r||!r.amount)return;
   tags:['إدخال صوتي'],pettyCashId:null,accountId:defAcc(r.method||'cash')||null,allocations:al,items:r.item?[{name:r.item,qty:1,unit:'',price:r.amount}]:[],warranty:{hasWarranty:false},attachments:[],notes:r.raw};
  await commit('invoices',inv,'تم حفظ المصروف');closeModal();location.hash='#/inv/'+inv.id}
 
+/* ================= العقارات ووحداتها ================= */
+const UNIT_T={shop:['محل','store'],apartment:['شقة','door-open'],office:['مكتب','briefcase'],villa:['فيلا','house'],warehouse:['مخزن','warehouse'],land:['أرض','map'],other:['وحدة','key-round']};
+const propsReg=()=>live('wealth').filter(w=>w.kind==='asset'&&w.type==='property').sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+const guessUT=n=>/محل|معرض|دكان/.test(n)?'shop':/شق/.test(n)?'apartment':/مكتب/.test(n)?'office':/فيل/.test(n)?'villa':/مخزن|مستودع/.test(n)?'warehouse':/ارض|أرض/.test(n)?'land':'other';
+function unitByName(pid,name){const p=byId('wealth',pid);return p&&name?(p.units||[]).find(u=>norm(u.name)===norm(name)):null}
+function unitRental(p,u){if(!p||!u)return null;return live('rentals').find(r=>!r.endedAt&&((r.propertyId===p.id&&r.unitId===u.id)||(!r.unitId&&norm(r.propertyName||'')===norm(p.name)&&norm(r.unitName||'')===norm(u.name))))}
+function unitOpts(pid,selId,selName,curRentalId){const p=byId('wealth',pid);if(!p)return '<option value="__other">أخرى…</option>';const us=p.units||[];const sel=selId||(unitByName(pid,selName)||{}).id||'';
+ let firstFree=null;const o=us.map(u=>{const rr=unitRental(p,u);const busy=rr&&rr.id!==curRentalId;if(!busy&&!firstFree)firstFree=u.id;return{u,busy,rr}});const pick=sel||(curRentalId?'':firstFree)||'';
+ return o.map(({u,busy,rr})=>`<option value="${u.id}" ${u.id===pick?'selected':''}>${esc(u.name)} (${busy?'مؤجرة: '+esc(rr.tenantName):'شاغرة'})</option>`).join('')+`<option value="__other" ${!pick&&selName?'selected':''}>وحدة أخرى…</option>`}
+function rentPU(){const ps=$('#rn_psel');if(ps&&ps.value&&ps.value!=='__other'){const p=byId('wealth',ps.value);const us=$('#rn_usel');let u=null;if(us&&us.value&&us.value!=='__other')u=(p.units||[]).find(x=>x.id===us.value)||null;
+  return{pid:p.id,prop:p.name,unitId:u?u.id:null,unit:u?u.name:$('#rn_unit').value.trim()}}
+ return{pid:null,unitId:null,prop:$('#rn_prop').value.trim(),unit:$('#rn_unit').value.trim()}}
+function rentFormSync(fill){const ps=$('#rn_psel');if(!ps)return;const other=ps.value==='__other';$('#rn_propF').hidden=!other;$('#rn_uselF').hidden=other;
+ const us=$('#rn_usel');if(fill&&!other)us.innerHTML=unitOpts(ps.value,'','',null);$('#rn_unitF').hidden=!other&&us.value!=='__other';
+ if(!other&&us.value!=='__other'){const u=(byId('wealth',ps.value).units||[]).find(x=>x.id===us.value);const a=$('#rn_amt');if(u&&num(u.rent)&&a&&(!a.value||a.dataset.auto)){a.value=num(u.rent);a.dataset.auto='1'}}}
+function propStats(p){const us=p.units||[];const occ=us.map(u=>({u,r:unitRental(p,u)}));const rented=occ.filter(x=>x.r);const monthly=r3(rented.reduce((t,x)=>t+rentCalc(x.r).amt/freqOf(x.r)[1],0));
+ const Y=today().slice(0,4);const col=r3(live('rentals').filter(r=>r.propertyId===p.id||(!r.propertyId&&norm(r.propertyName||'')===norm(p.name))).flatMap(r=>r.payments||[]).filter(x=>(x.date||'').startsWith(Y)).reduce((t,x)=>t+num(x.amount),0));
+ const arrears=r3(rented.reduce((t,x)=>t+rentCalc(x.r).arrears,0));return{us,occ,rented:rented.length,vacant:us.length-rented.length,monthly,col,arrears,potential:r3(us.reduce((t,u)=>t+num(u.rent),0))}}
+function unitChip(p,u,rr){const c=rr?rentCalc(rr):null;const st=!rr?'vac':c.status==='late'?'late':c.status==='due'?'due':'ok';
+ return `<button class="uchip ${st}" ${rr?`data-act="open" data-h="#/rent/${rr.id}"`:`data-act="unitRent" data-p="${p.id}" data-u="${u.id}"`} title="${esc(u.name)}: ${rr?esc(rr.tenantName):'شاغرة'}">${I((UNIT_T[u.utype]||UNIT_T.other)[1])}<span><b>${esc(u.name)}</b><small>${rr?esc(rr.tenantName):'شاغرة · تأجير'}</small></span></button>`}
+function unlinkedRentalProps(){const reg=propsReg();return [...new Set(live('rentals').filter(r=>!r.propertyId&&r.propertyName&&!reg.some(p=>norm(p.name)===norm(r.propertyName))).map(r=>r.propertyName))]}
+function vProperties(){const PR=propsReg();const un=unlinkedRentalProps();const S_=PR.map(propStats);const tu=S_.reduce((t,x)=>t+x.us.length,0),tr=S_.reduce((t,x)=>t+x.rented,0);
+ return{title:'العقارات والوحدات',tab:'inc',html:`${un.length?`<div class="hint info small">${I('building-2')} لديك عقود إيجار لعقارات غير مسجلة: ${un.map(esc).join('، ')}. <a href="javascript:void 0" data-act="propsImport">أنشئها مع وحداتها من العقود الحالية</a></div>`:''}
+ ${PR.length?`<div class="grid"><div class="stat"><div class="l">العقارات</div><div class="v">${PR.length}</div></div><div class="stat"><div class="l">الوحدات</div><div class="v">${tu}</div><div class="small muted">${tr} مؤجرة · ${tu-tr} شاغرة</div></div>
+ <div class="stat"><div class="l">نسبة الإشغال</div><div class="v" style="color:${tu&&tr/tu<0.7?'var(--warn)':'var(--ok)'}">${tu?Math.round(tr/tu*100):0}%</div></div><div class="stat"><div class="l">الإيجار الشهري الحالي</div><div class="v">${M(r3(S_.reduce((t,x)=>t+x.monthly,0)))}</div></div></div>`:''}
+ <div class="btns" style="margin:0 0 12px"><button class="btn pri" data-act="propNew">${I('plus')} عقار جديد</button></div>
+ ${PR.length?PR.map((p,i)=>{const st=S_[i];return `<div class="card"><div class="hdr"><h3><a href="#/property/${p.id}">${esc(p.name)}</a></h3><span class="small muted">${st.us.length} وحدة · ${st.rented} مؤجرة${st.vacant?` · <b>${st.vacant} شاغرة</b>`:''}${st.monthly?` · ${M(st.monthly)} شهرياً`:''}</span></div>
+  ${p.location?`<div class="small muted" style="margin:-6px 0 8px">${I('map')} ${esc(p.location)}</div>`:''}
+  ${st.us.length?`<div class="ugrid">${st.occ.map(x=>unitChip(p,x.u,x.r)).join('')}</div>`:`<div class="small muted">لا وحدات. <a href="javascript:void 0" data-act="propEdit" data-id="${p.id}">أضف المحلات والشقق</a></div>`}</div>`}).join('')
+ :`<div class="card empty"><div class="emptyic">${I('building-2')}</div><h3>سجّل البناية مرة واحدة</h3><p class="small">أضف البناية ووحداتها (المحلات والشقق والمكاتب) والإيجار المعتاد لكل وحدة. عند تسجيل عقد إيجار تختار البناية والوحدة من القائمة، وترى الوحدات الشاغرة مباشرة.</p><button class="btn pri" data-act="propNew">${I('plus')} عقار جديد</button></div>`}`}}
+function vProperty(id){const p=byId('wealth',id);if(!p)return null;const st=propStats(p);
+ return{title:p.name,back:true,tab:'inc',html:`<div class="card"><div class="hdr"><h2>${esc(p.name)}</h2></div>${p.location?`<div class="small muted">${I('map')} ${esc(p.location)}</div>`:''}
+ <div class="grid" style="margin-top:10px"><div class="stat"><div class="l">الوحدات</div><div class="v">${st.us.length}</div><div class="small muted">${st.rented} مؤجرة · ${st.vacant} شاغرة</div></div>
+ <div class="stat"><div class="l">الإيجار الشهري الحالي</div><div class="v">${M(st.monthly)}</div>${st.potential?`<div class="small muted">عند الإشغال الكامل ${M(st.potential)}</div>`:''}</div>
+ <div class="stat"><div class="l">المحصّل هذا العام</div><div class="v" style="color:var(--ok)">${M(st.col)}</div></div><div class="stat"><div class="l">المتأخرات</div><div class="v" style="color:${st.arrears?'var(--bad)':'var(--ink)'}">${M(st.arrears)}</div></div>
+ ${num(p.value)?`<div class="stat"><div class="l">قيمة العقار</div><div class="v">${M(num(p.value))}</div></div>`:''}</div>
+ <div class="btns"><button class="btn pri" data-act="propEdit" data-id="${p.id}">${I('plus')} الوحدات والتعديل</button><button class="btn" data-act="open" data-h="#/props">${I('chart-column')} الربحية</button><button class="btn danger" data-act="propDel" data-id="${p.id}" title="حذف">${I('trash-2')}</button></div></div>
+ <div class="card"><h3>الوحدات</h3>${st.us.length?`<div class="scrollx"><table class="t"><tr><th>الوحدة</th><th>النوع</th><th>المستأجر</th><th>الإيجار</th><th>الحالة</th><th></th></tr>${st.occ.map(({u,r})=>{const c=r?rentCalc(r):null;
+  return `<tr><td><b>${esc(u.name)}</b>${u.area?` <span class="small muted">${esc(u.area)} م²</span>`:''}</td><td>${(UNIT_T[u.utype]||UNIT_T.other)[0]}</td><td>${r?`<a href="#/rent/${r.id}">${esc(r.tenantName)}</a>`:'<span class="muted">—</span>'}</td><td>${r?M(c.amt)+' <span class="small muted">'+freqOf(r)[0]+'</span>':num(u.rent)?'<span class="muted">'+M(num(u.rent))+' معتاد</span>':'—'}</td>
+  <td>${r?rentSt(c):'<span class="badge gray">شاغرة</span>'}</td><td>${r?'':`<button class="btn sm pri" data-act="unitRent" data-p="${p.id}" data-u="${u.id}">تأجير</button>`}</td></tr>`}).join('')}</table></div>`:'<div class="small muted">لا وحدات بعد.</div>'}</div>
+ ${live('rentals').some(r=>r.endedAt&&(r.propertyId===p.id))?`<div class="card"><h3>عقود منتهية</h3>${live('rentals').filter(r=>r.endedAt&&r.propertyId===p.id).map(r=>`<div class="li" data-act="open" data-h="#/rent/${r.id}"><div class="grow"><div class="t">${esc(r.unitName||'')} · ${esc(r.tenantName)}</div><div class="small muted">انتهى ${esc(r.endedAt)}</div></div></div>`).join('')}</div>`:''}`}}
+function propModal(p){p=p||{kind:'asset',type:'property',valuedAt:today(),units:[]};window._units=clone(p.units||[]);
+ openModal(`<h3>${p.id?'تعديل العقار':'عقار جديد'}</h3>
+ <div class="fg"><label class="f"><span>اسم العقار *</span><input id="pp_name" value="${esc(p.name)}" placeholder="مثال: بناية كرشا"></label><label class="f"><span>الموقع</span><input id="pp_loc" value="${esc(p.location)}" placeholder="مثال: الخوض، مسقط"></label>
+ <label class="f"><span>القيمة التقديرية (${esc(cur())})</span><input id="pp_val" inputmode="decimal" value="${esc(p.value??'')}" placeholder="اختياري، لحساب العائد وصافي الثروة"></label></div>
+ <div class="hdr" style="margin-top:8px"><h3 style="margin:0">الوحدات</h3></div>
+ <div class="ugen"><span class="small">أضف</span><input id="ug_n" inputmode="numeric" value="2" aria-label="العدد" style="width:64px"><select id="ug_t" style="width:auto">${Object.entries(UNIT_T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><span class="small">بإيجار</span><input id="ug_r" inputmode="decimal" placeholder="اختياري" aria-label="الإيجار المعتاد" style="width:100px"><button class="btn sm" data-act="ugAdd">${I('plus')} إضافة</button></div>
+ <div id="ubox">${unitRows(p)}</div>
+ <div class="btns"><button class="btn pri" data-act="propSave" data-id="${esc(p.id||'')}">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);window._propEditing=p.id||null;setTimeout(()=>{const x=$('#pp_name');if(x&&!p.id&&document.activeElement===document.body)x.focus()},50)}
+function unitRows(p){const P_=p&&p.id?p:null;return window._units.length?`<div class="urow uhead small muted"><span>الاسم</span><span>النوع</span><span>الإيجار المعتاد</span><span></span></div>`+window._units.map((u,i)=>{const busy=P_&&unitRental(P_,u);
+ return `<div class="urow"><input data-un="${i}" value="${esc(u.name)}" aria-label="اسم الوحدة"><select data-ut="${i}" aria-label="النوع">${Object.entries(UNIT_T).map(([k,v])=>`<option value="${k}" ${u.utype===k?'selected':''}>${v[0]}</option>`).join('')}</select><input data-ur="${i}" inputmode="decimal" value="${esc(u.rent??'')}" aria-label="الإيجار المعتاد"><button class="btn sm danger" data-act="urm" data-i="${i}" ${busy?`disabled title="مؤجرة لـ ${esc(busy.tenantName)}"`:'title="حذف"'}>${I('x')}</button></div>`}).join(''):'<div class="small muted">اكتب العدد والنوع ثم «إضافة»، مثل: 4 محلات و6 شقق. تُرقَّم تلقائياً ويمكن تعديل الأسماء.</div>'}
+
 /* ================= صفحات المحاور ================= */
 const MORE_KEEP=['#/analytics','#/prices','#/props','#/aging','#/vat','#/devices','#/backup','#/trash','#/settings','#/diag'];
 function hubTile(h,ic,t,v,sub,cls){return `<a class="hubt" href="${h}"><span class="hubi">${I(ic)}</span><div class="grow"><div class="t">${t}</div>${v!=null?`<div class="v ${cls||''}">${v}</div>`:''}${sub?`<div class="small muted">${sub}</div>`:''}</div><span class="muted">${I('chevron-left')}</span></a>`}
@@ -14094,7 +14186,7 @@ function vHub(k){const mk=today().slice(0,7);let title='',quick='',tiles=[];
   const col=r3(live('rentals').flatMap(r=>r.payments||[]).filter(p=>(p.date||'').startsWith(mk)).reduce((t,p)=>t+num(p.amount),0));const late=rs.filter(x=>x.c.status==='late').length;
   const recs=live('receivables').filter(r=>r.status!=='written_off');const out=r3(recs.reduce((t,r)=>t+recCalc(r).remaining,0));const qs=live('cheques').filter(c=>c.dir!=='out'&&chqOpen(c));const ag=agingData();const agT=r3(ag.reduce((t,r)=>t+r.tot,0));
   quick=`<button class="btn pri" data-act="open" data-h="#/rents">${I('banknote')} تسجيل دفعة إيجار</button><button class="btn" data-act="open" data-h="#/debtform/new">${I('hand-coins')} دين جديد</button><button class="btn" data-act="chqNew">${I('wallet-cards')} شيك وارد</button>`;
-  tiles=[hubTile('#/rents','key-round','الإيجارات',M(col),`محصّل هذا الشهر من ${M(exp)} متوقع${late?` · <b style="color:var(--bad)">${late} متأخر</b>`:''}`),hubTile('#/debts','hand-coins','الديون المستحقة لي',M(out),`${recs.filter(r=>recCalc(r).remaining>0).length} مدين`),
+  tiles=[hubTile('#/properties','building-2','العقارات والوحدات',propsReg().length||'—',propsReg().length?(()=>{const t=propsReg().reduce((a,p)=>a+(p.units||[]).length,0),o=propsReg().reduce((a,p)=>a+(p.units||[]).filter(u=>unitRental(p,u)).length,0);return `${t} وحدة · ${o} مؤجرة · ${t-o} شاغرة`})():'سجّل البنايات ووحداتها'),hubTile('#/rents','key-round','الإيجارات',M(col),`محصّل هذا الشهر من ${M(exp)} متوقع${late?` · <b style="color:var(--bad)">${late} متأخر</b>`:''}`),hubTile('#/debts','hand-coins','الديون المستحقة لي',M(out),`${recs.filter(r=>recCalc(r).remaining>0).length} مدين`),
    hubTile('#/cheques','wallet-cards','الشيكات',M(r3(qs.reduce((t,c)=>t+num(c.amount),0))),`${qs.length} شيك لم يُحصَّل${live('cheques').some(c=>c.status==='bounced')?' · <b style="color:var(--bad)">يوجد مرتجع</b>':''}`),
    hubTile('#/aging','hourglass','أعمار المتأخرات',M(agT),agT?`أقدم تأخير ${Math.max(0,...ag.map(r=>r.max))} يوم`:'لا متأخرات',agT?'bad':'')]}
  else{title='أموالي';k='money';const A=accs();const bal=accBalances();const tot=r3(A.reduce((t,a)=>t+(bal[a.id]||0),0));const f=forecast(null);const w=wealthCalc();const vq=vatData(`${today().slice(0,4)}-Q${Math.ceil(+today().slice(5,7)/3)}`);
@@ -14121,7 +14213,7 @@ function auditCard(coll,rec){const lg=rec._log||[];if(!lg.length)return rec.crea
 const ACC_T={bank:['حساب بنكي','landmark'],cash:['نقد','wallet'],card:['بطاقة ائتمان','wallet-cards'],wallet:['محفظة إلكترونية','smartphone']};
 const accs=()=>live('accounts').filter(a=>!a.archived).sort((a,b)=>(a.order||0)-(b.order||0)||(a.name||'').localeCompare(b.name||'','ar'));
 const accName=id=>(byIdAny('accounts',id)||{}).name||'';
-const propNames=()=>[...new Set(live('rentals').map(r=>r.propertyName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+const propNames=()=>[...new Set([...propsReg().map(p=>p.name),...live('rentals').map(r=>r.propertyName)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
 function defAcc(method){const A=accs();if(!A.length)return '';const d=A.find(a=>(a.defaultFor||[]).includes(method));if(d)return d.id;const t=method==='cash'?'cash':method==='card'?'card':'bank';return(A.find(a=>a.type===t)||A.find(a=>a.type==='bank')||A[0]).id}
 function accSel(id,sel,method,label){const A=accs();if(!A.length)return '';const v=sel===undefined?defAcc(method):(sel||'');return `<label class="f"><span>${label||'الحساب'}</span><select id="${id}">${opts(Object.fromEntries(A.map(a=>[a.id,a.name])),v,'— بلا حساب —')}</select></label>`}
 /* كل حركة مالية: موجب = دخل للحساب، سالب = خروج منه */
@@ -14230,7 +14322,7 @@ function vProps(q){const Y=q.y||today().slice(0,4);const names=propNames();const
  const rows=names.map(n=>{const rs=live('rentals').filter(r=>r.propertyName===n);let inc=0,due=0,occ=0;
   for(const r of rs){const c=rentCalc(r);inc+=(r.payments||[]).filter(p=>(p.date||'').startsWith(Y)).reduce((t,p)=>t+num(p.amount),0);due+=c.due.filter(d=>d.startsWith(Y)).length*c.amt;
    for(let m=1;m<=mEl;m++){const ms=`${Y}-${String(m).padStart(2,'0')}`;const st=ms+'-01',en=ms+'-31';if((r.startDate||'')<=en&&(!r.endedAt||r.endedAt>=st)&&(!r.endDate||r.endDate>=st))occ++}}
-  const units=new Set(rs.map(r=>r.unitName||r.id)).size;const exp=live('invoices').filter(i=>i.propertyName===n&&(i.date||'').startsWith(Y)&&i.status!=='commitment').reduce((t,i)=>t+loc(i),0);
+  const reg=propsReg().find(p=>norm(p.name)===norm(n));const units=Math.max(new Set(rs.map(r=>r.unitName||r.id)).size,(reg&&reg.units||[]).length);const exp=live('invoices').filter(i=>i.propertyName===n&&(i.date||'').startsWith(Y)&&i.status!=='commitment').reduce((t,i)=>t+loc(i),0);
   const val=live('wealth').filter(w=>w.kind==='asset'&&w.propertyName===n).reduce((t,w)=>t+num(w.value),0);const net=r3(inc-exp);const ann=net*(12/Math.max(1,mEl));
   return{n,units,inc:r3(inc),due:r3(due),exp:r3(exp),net,occ:units?occ/(units*mEl)*100:0,col:due?inc/due*100:null,val,yld:val?ann/val*100:null}}).sort((a,b)=>b.net-a.net);
  const T=k=>r3(rows.reduce((t,r)=>t+r[k],0));const yrs=[...new Set([today().slice(0,4),...live('rentals').flatMap(r=>(r.payments||[]).map(p=>(p.date||'').slice(0,4))).filter(Boolean)])].sort().reverse();
@@ -14322,7 +14414,7 @@ async function wealthSnap(){const c=wealthCalc();if(!c.assets&&!c.liabs)return;c
  if(ex&&Math.abs(num(ex.net)-c.net)<0.001&&Math.abs(num(ex.assets)-c.assets)<0.001)return;await save('wealth',{id,kind:'snap',month:m,assets:c.assets,liabs:c.liabs,net:c.net,name:'لقطة '+m})}
 function vWealth(){const c=wealthCalc();const snaps=live('wealth').filter(w=>w.kind==='snap').sort((a,b)=>a.month.localeCompare(b.month)).slice(-12);
  const row=(x,kind)=>x.auto?`<div class="li" data-act="open" data-h="${x.h}"><div class="thumb">${I(x.ic)}</div><div class="grow"><div class="t">${esc(x.name)}</div><div class="small muted">يُحسب تلقائياً من البرنامج</div></div><b>${M(x.value)}</b></div>`
-  :`<div class="li" data-act="wEdit" data-id="${x.id}"><div class="thumb">${I(x.ic)}</div><div class="grow"><div class="t">${esc(x.name)}</div><div class="small muted">${esc(((kind==='liability'?W_LT:W_AT)[x.type]||['—'])[0])}${x.valuedAt?' · قيمة '+esc(x.valuedAt):''}${num(x.monthly)?' · قسط شهري '+M(num(x.monthly)):''}${x.valuedAt&&dayDiff(x.valuedAt)<-180?' · <span style="color:var(--warn)">حدّث القيمة</span>':''}</div></div><b>${M(x.value)}</b></div>`;
+  :`<div class="li" ${x.type==='property'&&x.units?`data-act="open" data-h="#/property/${x.id}"`:`data-act="wEdit" data-id="${x.id}"`}><div class="thumb">${I(x.ic)}</div><div class="grow"><div class="t">${esc(x.name)}</div><div class="small muted">${esc(((kind==='liability'?W_LT:W_AT)[x.type]||['—'])[0])}${x.valuedAt?' · قيمة '+esc(x.valuedAt):''}${num(x.monthly)?' · قسط شهري '+M(num(x.monthly)):''}${x.valuedAt&&dayDiff(x.valuedAt)<-180?' · <span style="color:var(--warn)">حدّث القيمة</span>':''}</div></div><b>${M(x.value)}</b></div>`;
  setTimeout(()=>{wealthSnap();const el=$('#chW');if(el&&snaps.length>1)lineChart(el,snaps.map(s=>AR_MONTHS[+s.month.slice(5)-1].slice(0,3)+' '+s.month.slice(2,4)),[{name:'صافي الثروة',vals:snaps.map(s=>num(s.net)),cls:'s1'}])},0);
  return{title:'صافي الثروة',tab:'more',html:`<div class="card nwhero"><div class="l">صافي الثروة</div><div class="v" style="color:${c.net<0?'var(--bad)':'var(--ink)'}">${M(c.net)}</div>
  <div class="nwsplit"><span>ما تملك <b>${M(c.assets)}</b></span><span>ما عليك <b>${M(c.liabs)}</b></span></div>
@@ -14594,7 +14686,7 @@ function vRents(q){const all=live('rentals');const calc=all.map(r=>({r,c:rentCal
  const now=new Date();const months=[];for(let k=11;k>=0;k--){const x=new Date(now.getFullYear(),now.getMonth()-k,1);const key=mKey(x);months.push({k:key,label:AR_MONTHS[x.getMonth()],y:x.getFullYear(),v:r3(pays.filter(p=>(p.date||'').startsWith(key)).reduce((t,p)=>t+num(p.amount),0))})}
  window._rentMonths=months;
  const cnt=f=>calc.filter(x=>rentFilt(x,f)).length;const list=calc.filter(x=>rentFilt(x,RNF));
- const groups={};for(const x of list){const g=x.r.propertyName||'بدون عقار';(groups[g]=groups[g]||[]).push(x)}
+ const groups={};for(const x of list){const g=x.r.propertyName||'بدون عقار';(groups[g]=groups[g]||[]).push(x)}if(RNF==='all')for(const p of propsReg())if(!Object.keys(groups).some(g=>norm(g)===norm(p.name))&&(p.units||[]).length)groups[p.name]=[];
  const order={late:0,due:1,soon:2,ok:3,ended:4};
  return{title:'الإيجارات والمداخيل',fab:false,tab:'rents',html:`
  <div class="grid"><div class="stat"><div class="l">الدخل الشهري المتوقع</div><div class="v">${M(r3(monthly))}</div><div class="small muted">${act.length} عقد ساري</div></div>
@@ -14604,7 +14696,7 @@ function vRents(q){const all=live('rentals');const calc=all.map(r=>({r,c:rentCal
  <div class="btns" style="margin:0 0 12px"><button class="btn pri" data-act="newRent">${I('plus')} عقد إيجار جديد</button>${all.length?`<button class="btn" data-act="rentsXlsx">${I('file-spreadsheet')} Excel</button><button class="btn" data-act="rentsPdf">${I('printer')} تقرير</button>`:''}</div>
  ${all.length?`<div class="panel" style="margin-bottom:12px"><div class="ph"><div><h3>التحصيل الشهري</h3><div class="sub">آخر 12 شهراً · الإجمالي ${M(r3(months.reduce((t,m)=>t+m.v,0)))}</div></div></div><div class="chart" id="chRent" role="img" aria-label="رسم أعمدة لتحصيل الإيجارات الشهري"></div></div>
  <div class="chips scroll">${[['all','الكل'],['late','متأخرة'],['due','مستحقة'],['ok','منتظمة'],['ended','منتهية']].map(([k,t])=>`<button class="chip ${RNF===k?'on':''}" data-act="rentFilter" data-v="${k}">${t} (${cnt(k)})</button>`).join('')}</div>
- ${Object.keys(groups).length?Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,xs])=>`<div class="card"><div class="hdr"><h3>${esc(g)}</h3><span class="small muted">${xs.length} وحدة · ${M(r3(xs.filter(x=>!x.r.endedAt).reduce((t,x)=>t+x.c.amt/freqOf(x.r)[1],0)))} شهرياً</span></div>
+ ${Object.keys(groups).length?Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([g,xs])=>`<div class="card"><div class="hdr"><h3>${esc(g)}</h3><span class="small muted">${xs.length} وحدة · ${M(r3(xs.filter(x=>!x.r.endedAt).reduce((t,x)=>t+x.c.amt/freqOf(x.r)[1],0)))} شهرياً</span></div>${(()=>{const p=propsReg().find(z=>norm(z.name)===norm(g));if(!p||!['all','ok'].includes(RNF))return '';const v=(p.units||[]).filter(u=>!unitRental(p,u));return v.length?`<div class="vacline small">${I('door-open')} شاغرة: ${v.map(u=>`<a href="javascript:void 0" data-act="unitRent" data-p="${p.id}" data-u="${u.id}">${esc(u.name)}</a>`).join('، ')}</div>`:''})()}
   ${xs.sort((a,b)=>order[a.c.status]-order[b.c.status]||(a.r.unitName||'').localeCompare(b.r.unitName||'','ar')).map(({r,c})=>`<div class="li" data-act="open" data-h="#/rent/${r.id}" tabindex="0"><div class="thumb">${I('key-round')}</div>
   <div class="grow"><div class="t">${esc(r.unitName||'وحدة')} · ${esc(r.tenantName)}</div><div class="small muted">${M(c.amt)} ${freqOf(r)[0]}${c.next?` · الاستحقاق القادم ${esc(c.next)}`:''}${c.arrears?` · <b style="color:var(--bad)">متأخرات ${M(c.arrears)}</b>`:c.advance?` · مدفوع مقدماً ${M(c.advance)}`:''}</div></div>${rentSt(c)}</div>`).join('')}</div>`).join(''):'<div class="card empty">لا توجد عقود في هذا التصنيف</div>'}`
  :`<div class="card empty"><div class="emptyic">${I('key-round')}</div><h3>لا توجد عقود إيجار بعد</h3><p class="small">سجّل كل وحدة مؤجرة مع المستأجر ومبلغ الإيجار وموعده، وسيتابع البرنامج الدفعات والمتأخرات ويذكّرك بها.</p><button class="btn pri" data-act="newRent">${I('plus')} عقد إيجار جديد</button></div>`}`,
@@ -14641,10 +14733,12 @@ function vRent(id){const r=byId('rentals',id);if(!r)return null;const c=rentCalc
  ${auditCard('rentals',r)}<div class="small muted">أُنشئ ${esc(dt16(r.createdAt))}${r.createdBy?' بواسطة '+esc(r.createdBy):''} · آخر تعديل ${esc(dt16(r.updatedAt))}</div>`}}
 function rentReminder(r,c){return `السلام عليكم ${r.tenantName}،\nتذكير ودي بإيجار ${rentUnit(r)} المستحق${c.firstUnpaid?` منذ ${c.firstUnpaid.d}`:''}.\nالمبلغ المتأخر: ${mt(c.arrears)}.\nشاكرين لكم حسن تعاونكم.`}
 function rentReceiptText(r,p){const c=rentCalc(r);return `إيصال استلام إيجار\nالتاريخ: ${p.date}\nاستلمنا من: ${r.tenantName}\nمبلغاً وقدره: ${mt(num(p.amount))}${L.pay[p.paymentMethod]?' ('+L.pay[p.paymentMethod]+')':''}\nعن إيجار: ${rentUnit(r)}\n${coverTxt(c.payCover[p.id])?'الفترة: '+coverTxt(c.payCover[p.id])+'\n':''}${p.notes?'ملاحظة: '+p.notes+'\n':''}————————\nالرصيد الحالي: ${c.arrears?'متأخرات '+mt(c.arrears):c.advance?'رصيد مقدم '+mt(c.advance):'لا يوجد مبلغ مستحق'}`}
-function rentModal(r){r=r||{};const props=[...new Set(live('rentals').map(x=>x.propertyName).filter(Boolean))];
+function rentModal(r){r=r||{};const props=[...new Set(live('rentals').map(x=>x.propertyName).filter(Boolean))];const PR=propsReg();const selP=r.propertyId&&byId('wealth',r.propertyId)?r.propertyId:(PR.find(p=>norm(p.name)===norm(r.propertyName||''))||{}).id||(r.propertyName?'__other':(PR[0]?PR[0].id:''));
  openModal(`<h3>${r.id?'تعديل عقد الإيجار':'عقد إيجار جديد'}</h3>
- <div class="fg"><label class="f"><span>العقار / المبنى *</span><input id="rn_prop" list="dl_props" value="${esc(r.propertyName)}" placeholder="مثال: بناية الخوض"><datalist id="dl_props">${props.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>
- <label class="f"><span>الوحدة</span><input id="rn_unit" value="${esc(r.unitName)}" placeholder="مثال: شقة 3"></label>
+ <div class="fg">${PR.length?`<label class="f"><span>العقار *</span><select id="rn_psel">${PR.map(p=>`<option value="${p.id}" ${p.id===selP?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="__other" ${selP==='__other'?'selected':''}>عقار غير مسجّل…</option></select></label>`:''}
+ <label class="f" id="rn_propF" ${PR.length&&selP!=='__other'?'hidden':''}><span>${PR.length?'اسم العقار':'العقار / المبنى *'}</span><input id="rn_prop" list="dl_props" value="${esc(r.propertyName)}" placeholder="مثال: بناية كرشا"><datalist id="dl_props">${props.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>
+ ${PR.length?`<label class="f" id="rn_uselF" ${selP==='__other'?'hidden':''}><span>الوحدة *</span><select id="rn_usel">${unitOpts(selP,r.unitId,r.unitName,r.id)}</select></label>`:''}
+ <label class="f" id="rn_unitF" ${PR.length&&selP!=='__other'&&!(r.unitName&&!r.unitId&&!unitByName(selP,r.unitName))?'hidden':''}><span>الوحدة</span><input id="rn_unit" value="${esc(r.unitName)}" placeholder="مثال: محل 1"></label>
  <label class="f"><span>اسم المستأجر *</span><input id="rn_ten" value="${esc(r.tenantName)}"></label>
  <label class="f"><span>هاتف المستأجر</span><input id="rn_ph" inputmode="tel" value="${esc(r.tenantPhone)}"></label>
  <label class="f"><span>مبلغ الإيجار (${esc(cur())}) *</span><input id="rn_amt" inputmode="decimal" value="${esc(r.rentAmount??'')}"></label>
@@ -14656,8 +14750,8 @@ function rentModal(r){r=r||{};const props=[...new Set(live('rentals').map(x=>x.p
  <label class="f"><span>التأمين المستلم</span><input id="rn_dep" inputmode="decimal" value="${esc(r.deposit??'')}"></label></div>
  <label class="chk" style="margin:4px 0"><input type="checkbox" id="rn_vat" ${num(r.vatRate)?'checked':''}> إيجار تجاري خاضع لضريبة القيمة المضافة 5% (المبلغ المستلم شامل الضريبة)</label>
  <label class="f"><span>ملاحظات</span><input id="rn_notes" value="${esc(r.notes)}"></label>
- ${r.id?'':'<div class="small muted">إن كان العقد قديماً وسُدّدت فتراته السابقة، سجّل دفعة بمجموعها بعد الحفظ، أو اجعل «أول استحقاق» الشهر الحالي.</div>'}
- <div class="btns"><button class="btn pri" data-act="saveRent" data-id="${esc(r.id||'')}">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);setTimeout(()=>{const x=$('#rn_prop');if(x&&document.activeElement===document.body)x.focus()},50)}
+ ${r.id?'':'<div class="small muted">إن كان العقد قديماً وسُدّدت فتراته السابقة، سجّل دفعة بمجموعها بعد الحفظ، أو اجعل «أول استحقاق» الشهر الحالي.</div>'}${PR.length?'':'<div class="hint info small">سجّل عقاراتك ووحداتها من <a href="#/properties" data-act="close">العقارات والوحدات</a>، لتختار البناية والمحل أو الشقة من قائمة جاهزة.</div>'}
+ <div class="btns"><button class="btn pri" data-act="saveRent" data-id="${esc(r.id||'')}">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);setTimeout(()=>{if(!r.id)rentFormSync(false);const x=$('#rn_psel')&&$('#rn_psel').value!=='__other'?$('#rn_ten'):$('#rn_prop');if(x&&document.activeElement===document.body)x.focus()},50)}
 function rentPayModal(r,p){window._rentImg=null;const c=rentCalc(r);const def=p?p.amount:(c.arrears||c.amt);
  openModal(`<h3>${p?'تعديل دفعة':'تسجيل دفعة إيجار'}: ${esc(r.tenantName)}</h3>
  <div class="small muted" style="margin-bottom:8px">${esc(rentUnit(r))} · ${c.arrears?`المتأخرات ${M(c.arrears)}`:c.advance?`رصيد مقدم ${M(c.advance)}`:'لا متأخرات'}${c.next?` · الاستحقاق القادم ${esc(c.next)}`:''}</div>
@@ -15285,13 +15379,37 @@ const ACT={
  kRelease:async el=>{const k=byId('contracts',el.dataset.id);const c=kCalc(k);if(!await ask(`هل فحصت الأعمال وتأكدت من إصلاح العيوب؟<br><br>سيُفرج عن محجوز الضمان <b>${mt(c.retHeld)}</b> وتُفتح فاتورة دفعه للمقاول.`,{ok:'الإفراج'}))return;
   await commit('contracts',{...k,retentionReleased:true,retentionReleasedAt:today()},'أُفرج عن محجوز الضمان');go(`#/invform/new?contract=${k.id}&amt=${c.retHeld}&rel=1`)},
  kDel:async el=>{if(!await ask('حذف عقد المقاول؟ تبقى الدفعات المسجلة في الأرشيف.',{ok:'حذف',danger:true}))return;await softDelete('contracts',el.dataset.id,'تم حذف العقد');go('#/contracts')},
+ propNew:()=>propModal(),propEdit:el=>propModal(byId('wealth',el.dataset.id)),
+ unitRent:el=>{const p=byId('wealth',el.dataset.p),u=(p.units||[]).find(x=>x.id===el.dataset.u);rentModal({propertyId:p.id,propertyName:p.name,unitId:u.id,unitName:u.name,rentAmount:num(u.rent)||''})},
+ ugAdd:()=>{const n=Math.max(1,Math.min(200,Math.round(num($('#ug_n').value)))),t=$('#ug_t').value,r=$('#ug_r').value.trim();const nm=UNIT_T[t][0];
+  const used=new Set(window._units.map(u=>norm(u.name)));let k=1;for(let i=0;i<n;i++){while(used.has(norm(nm+' '+k)))k++;used.add(norm(nm+' '+k));window._units.push({id:uid('unit'),name:nm+' '+k,utype:t,rent:r===''?'':r3(num(r))});k++}
+  $('#ubox').innerHTML=unitRows(window._propEditing?byId('wealth',window._propEditing):null)},
+ urm:el=>{window._units.splice(+el.dataset.i,1);$('#ubox').innerHTML=unitRows(window._propEditing?byId('wealth',window._propEditing):null)},
+ propSave:async el=>{const name=$('#pp_name').value.trim();if(!name)return toast('أدخل اسم العقار');const units=window._units.filter(u=>String(u.name).trim()).map(u=>({id:u.id||uid('unit'),name:String(u.name).trim(),utype:u.utype||guessUT(u.name),rent:u.rent===''||u.rent==null?'':r3(num(u.rent)),area:u.area||''}));
+  const dn=units.map(u=>norm(u.name)).find((x,i,a)=>a.indexOf(x)!==i);if(dn)return toast('يوجد اسمان متطابقان للوحدات');
+  if(propsReg().some(x=>x.id!==el.dataset.id&&norm(x.name)===norm(name)))return toast('يوجد عقار بهذا الاسم');
+  const old=el.dataset.id?byId('wealth',el.dataset.id):null;const p={...(old||{id:uid('wl'),kind:'asset',type:'property',valuedAt:today()}),name,propertyName:name,location:$('#pp_loc').value.trim(),value:r3(num($('#pp_val').value)),units};
+  if(old&&num(old.value)!==p.value)p.valuedAt=today();
+  await commit('wealth',p,'تم حفظ العقار');
+  /* تحديث أسماء العقار والوحدات في العقود المرتبطة */
+  for(const r of live('rentals')){const linked=r.propertyId===p.id||(old&&!r.propertyId&&norm(r.propertyName||'')===norm(old.name));if(!linked)continue;const u=units.find(x=>x.id===r.unitId)||units.find(x=>norm(x.name)===norm(r.unitName||''));
+   const nr={...r,propertyId:p.id,propertyName:name,unitId:u?u.id:r.unitId||null,unitName:u?u.name:r.unitName};if(nr.propertyName!==r.propertyName||nr.unitName!==r.unitName||nr.propertyId!==r.propertyId||nr.unitId!==r.unitId)await save('rentals',nr)}
+  closeModal();go('#/property/'+p.id)},
+ propDel:async el=>{const p=byId('wealth',el.dataset.id);const n=live('rentals').filter(r=>r.propertyId===p.id&&!r.endedAt).length;if(n)return toast(`لا يمكن حذف عقار عليه ${n} عقد ساري. أنهِ العقود أولاً.`);
+  if(!await ask(`حذف «${esc(p.name)}» ووحداته من السجل؟ تبقى عقود الإيجار المنتهية في الأرشيف.`,{ok:'حذف',danger:true}))return;await softDelete('wealth',p.id,'تم حذف العقار');go('#/properties')},
+ propsImport:async()=>{const names=unlinkedRentalProps();let np=0,nu=0;for(const n of names){const rs=live('rentals').filter(r=>!r.propertyId&&norm(r.propertyName||'')===norm(n));
+   let p=live('wealth').find(w=>w.kind==='asset'&&w.type==='property'&&(norm(w.propertyName||'')===norm(n)||norm(w.name)===norm(n)));p=p?clone(p):{id:uid('wl'),kind:'asset',type:'property',name:n,propertyName:n,value:0,valuedAt:today(),units:[]};p.units=p.units||[];if(!p.propertyName)p.propertyName=n;
+   for(const r of rs){const un=(r.unitName||'').trim()||'وحدة '+(p.units.length+1);let u=p.units.find(x=>norm(x.name)===norm(un));if(!u){u={id:uid('unit'),name:un,utype:guessUT(un),rent:r3(num(r.rentAmount)/freqOf(r)[1])||'',area:''};p.units.push(u);nu++}}
+   await save('wealth',p);np++;for(const r of rs){const u=p.units.find(x=>norm(x.name)===norm((r.unitName||'').trim()))||null;await save('rentals',{...r,propertyId:p.id,propertyName:p.name,unitId:u?u.id:null})}}
+  toast(`أُنشئ ${np} عقار و${nu} وحدة`);rerender()},
  newRent:()=>rentModal(),editRent:el=>rentModal(byId('rentals',el.dataset.id)),
  rentFilter:el=>{RNF=el.dataset.v;rerender()},
- saveRent:async el=>{const prop=$('#rn_prop').value.trim(),ten=$('#rn_ten').value.trim(),amt=r3(num($('#rn_amt').value)),start=$('#rn_start').value;
+ saveRent:async el=>{const _pu=rentPU();const prop=_pu.prop,ten=$('#rn_ten').value.trim(),amt=r3(num($('#rn_amt').value)),start=$('#rn_start').value;
   if(!prop||!ten||!(amt>0)||!start)return toast('أدخل العقار والمستأجر والمبلغ وبداية العقد');const end=$('#rn_end').value,first=$('#rn_first').value;
-  if(end&&end<start)return toast('نهاية العقد قبل بدايته');if(first&&end&&first>end)return toast('أول استحقاق بعد نهاية العقد');
+  if(end&&end<start)return toast('نهاية العقد قبل بدايته');
+  if(_pu.pid&&_pu.unitId){const p=byId('wealth',_pu.pid),u=(p.units||[]).find(x=>x.id===_pu.unitId);const cur_=unitRental(p,u);if(cur_&&cur_.id!==el.dataset.id&&!await ask(`${esc(u.name)} في ${esc(p.name)} مؤجرة حالياً لـ <b>${esc(cur_.tenantName)}</b>. هل تريد تسجيل عقد آخر لها؟<br><span class="small muted">إن انتقل المستأجر السابق فأنهِ عقده أولاً.</span>`,{ok:'متابعة'}))return}if(first&&end&&first>end)return toast('أول استحقاق بعد نهاية العقد');
   const old=el.dataset.id?byId('rentals',el.dataset.id):null;
-  const r={...(old||{id:uid('rent'),payments:[],attachments:[]}),propertyName:prop,unitName:$('#rn_unit').value.trim(),tenantName:ten,tenantPhone:$('#rn_ph').value.trim(),rentAmount:amt,frequency:$('#rn_freq').value,
+  const r={...(old||{id:uid('rent'),payments:[],attachments:[]}),propertyName:prop,unitName:_pu.unit,propertyId:_pu.pid,unitId:_pu.unitId,tenantName:ten,tenantPhone:$('#rn_ph').value.trim(),rentAmount:amt,frequency:$('#rn_freq').value,
    startDate:start,firstDueDate:first||'',endDate:end||'',graceDays:$('#rn_grace').value===''?5:num($('#rn_grace').value),deposit:r3(num($('#rn_dep').value)),vatRate:$('#rn_vat').checked?5:0,notes:$('#rn_notes').value.trim()};
   await commit('rentals',r,'تم حفظ عقد الإيجار');closeModal();go('#/rent/'+r.id);rerender()},
  rentPay:el=>{const r=byId('rentals',el.dataset.id);rentPayModal(r,el.dataset.pid?(r.payments||[]).find(p=>p.id===el.dataset.pid):null)},
@@ -15419,7 +15537,7 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.r!=null&&RF){RF[t.dataset.r]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.r==='principalAmount')updInstSum()}
  else if(t.dataset.inst!=null&&RF){RF.installments[+t.dataset.inst][t.dataset.k]=t.value;updInstSum()}
  else if(t.dataset.af!=null){AF[t.dataset.af]=t.value;if(t.dataset.af==='p'){AF.i='';renderAF()}renderRes()}
- else if(t.id==='vcTxt'){clearTimeout(window._vcT);window._vcT=setTimeout(()=>{VC=parseSentence(t.value);const e=$('#vcRes');if(e)e.innerHTML=voiceResHTML(VC)},200)}else if(t.id==='ptq')renderPT();else if(t.id==='mtq')renderMT();else if(t.dataset.msn!=null&&window._ms){window._ms[+t.dataset.msn].name=t.value}else if(t.dataset.msw!=null&&window._ms){window._ms[+t.dataset.msw].weight=t.value;const W=r3(window._ms.reduce((a,m)=>a+num(m.weight),0));const e=$('#msSum');if(e){e.textContent=`مجموع الأوزان ${W}%${Math.abs(W-100)>0.01?' — يُفضّل أن يكون 100%':''}`;e.style.color=Math.abs(W-100)>0.01?'var(--warn)':''}}});
+ else if(t.id==='vcTxt'){clearTimeout(window._vcT);window._vcT=setTimeout(()=>{VC=parseSentence(t.value);const e=$('#vcRes');if(e)e.innerHTML=voiceResHTML(VC)},200)}else if(t.id==='ptq')renderPT();else if(t.id==='mtq')renderMT();else if(t.id==='rn_amt'){delete t.dataset.auto}else if(t.dataset.un!=null&&window._units){window._units[+t.dataset.un].name=t.value}else if(t.dataset.ur!=null&&window._units){window._units[+t.dataset.ur].rent=t.value}else if(t.dataset.msn!=null&&window._ms){window._ms[+t.dataset.msn].name=t.value}else if(t.dataset.msw!=null&&window._ms){window._ms[+t.dataset.msw].weight=t.value;const W=r3(window._ms.reduce((a,m)=>a+num(m.weight),0));const e=$('#msSum');if(e){e.textContent=`مجموع الأوزان ${W}%${Math.abs(W-100)>0.01?' — يُفضّل أن يكون 100%':''}`;e.style.color=Math.abs(W-100)>0.01?'var(--warn)':''}}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='rtp_file'&&t.files[0]){window._rentImg=await processImage(t.files[0],{doc:true});$('#rtpImg').innerHTML=`<img src="${URL.createObjectURL(window._rentImg)}" alt="">`;return}
  if(t.dataset.rentimg){const r=clone(byId('rentals',t.dataset.rentimg));const files=[...t.files];t.value='';if(!files.length||!r)return;toast('جارٍ معالجة الصور…');r.attachments=r.attachments||[];
@@ -15434,6 +15552,9 @@ document.addEventListener('change',async e=>{const t=e.target;
    const st=parseStatement(rows);if(!st.length)return toast('لم أجد حركات في الملف');window._recon=reconMatch(t.dataset.recon,st);go('#/recon')}catch(e){toast(''+(e.message||e))}return}
  if(t.id==='st_err'){S.settings.errReports=t.checked;await saveSettings();return}
  if(t.id==='st_nh'){S.settings.notifHour=num(t.value)||9;await saveSettings();await runNotifs();toast('تم تغيير وقت التذكير');return}
+ if(t.id==='rn_psel'){rentFormSync(true);return}
+ if(t.id==='rn_usel'){const a=$('#rn_amt');if(a&&a.dataset.auto)a.value='';rentFormSync(false);return}
+ if(t.dataset.ut!=null&&window._units){window._units[+t.dataset.ut].utype=t.value;return}
  if(t.id==='k_p'){const i=$('#k_i');i.innerHTML=itemOpts(t.value,'');i.disabled=!t.value;return}
  if(t.id==='rc_p'){const i=$('#rc_i');i.innerHTML=itemOpts(t.value,'');i.disabled=!t.value;return}
  if(t.id==='st_ab'||t.id==='st_abk'){S.settings.autoBackup=$('#st_ab').value;S.settings.autoBackupKeep=num($('#st_abk').value)||8;await saveSettings();toast('تم حفظ إعداد النسخ التلقائي');return}
@@ -15850,13 +15971,13 @@ async function userSave(id){const pw=$('#um_pw').value;if(pw!==$('#um_pw2').valu
 const isDesk=()=>document.body.classList.contains('desk');
 const NAV=[['home','home','house','الرئيسية'],
  'المصروفات',['projects','projects,project','folder','المشاريع'],['archive','archive,inv,invform','search','الأرشيف والفواتير'],['bills','bills,recurring','calendar-check','الفواتير الشهرية'],['contracts','contracts,contract','hammer','عقود المقاولين'],['vendors','vendors,prices','handshake','الجهات والعُهد'],
- 'الدخل',['rents','rents,rent','key-round','الإيجارات'],['debts','debts,debt,debtform','hand-coins','الديون المستحقة لي'],['cheques','cheques','wallet-cards','الشيكات'],
+ 'الدخل',['properties','properties,property','building-2','العقارات والوحدات'],['rents','rents,rent','key-round','الإيجارات'],['debts','debts,debt,debtform','hand-coins','الديون المستحقة لي'],['cheques','cheques','wallet-cards','الشيكات'],
  'أموالي',['accounts','accounts,account,recon','landmark','الحسابات'],['forecast','forecast','trending-up','توقّع السيولة'],['wealth','wealth','scale','صافي الثروة'],
  'التقارير',['analytics','analytics','chart-column','التحليلات'],['props','props','house','ربحية العقارات'],['aging','aging','hourglass','أعمار المتأخرات'],['vat','vat','file-text','ضريبة القيمة المضافة'],
  'النظام',['devices','devices,diag','cloud','المزامنة والأجهزة'],['backup','backup,trash','package','النسخ والتصدير'],['settings','settings,more','settings','الإعدادات']];
 /* المحور الذي تنتمي إليه كل صفحة (لتبويبات الهاتف) */
 const HUBOF={projects:'exp',project:'exp',archive:'exp',inv:'exp',invform:'exp',bills:'exp',recurring:'exp',contracts:'exp',contract:'exp',vendors:'exp',prices:'exp',
- rents:'inc',rent:'inc',debts:'inc',debt:'inc',debtform:'inc',cheques:'inc',aging:'inc',accounts:'money',account:'money',recon:'money',forecast:'money',wealth:'money',props:'money',vat:'money'};
+ properties:'inc',property:'inc',rents:'inc',rent:'inc',debts:'inc',debt:'inc',debtform:'inc',cheques:'inc',aging:'inc',accounts:'money',account:'money',recon:'money',forecast:'money',wealth:'money',props:'money',vat:'money'};
 function deskLayout(){const want=PLAT==='desktop'||innerWidth>=1100;document.body.classList.toggle('desk',want);
  document.body.classList.toggle('navc',want&&(S.settings.navCollapsed||innerWidth<1180))}
 function buildSideNav(){const el=$('#sidenav');if(!el)return;
