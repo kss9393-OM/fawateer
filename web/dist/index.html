@@ -13289,7 +13289,7 @@ const TEMPLATES={
 /* ================= التخزين المحلي ================= */
 const COLLS=['projects','budgetItems','vendors','invoices','receivables','pettyCash','recurring','rentals','cheques','contracts','wealth','accounts','txns','tuition','users'];
 const STORES=[...COLLS,'images','tombstones','syncLog','meta'];
-const SECURE_KEYS=['navCollapsed','cloud','cloudWs','cloudSeq','cloudPushedAt','updFeed','otaPending','lastUpdCheck','autoUpdate','appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt','lastAutoBackupAt','autoBackupInfo','seqResetV15','seqResetV16','seqResetV17','seqResetV18','seqResetV20','lastCloudUser','bioLock','welcomeSeen','notifs','notifHour','notifAsked','dismissedAlerts','errReports'];
+const SECURE_KEYS=['navCollapsed','cloud','cloudWs','cloudSeq','cloudPushedAt','updFeed','otaPending','lastUpdCheck','lastUpdAt','autoUpdate','appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt','lastAutoBackupAt','autoBackupInfo','seqResetV15','seqResetV16','seqResetV17','seqResetV18','seqResetV20','lastCloudUser','bioLock','welcomeSeen','notifs','notifHour','notifAsked','dismissedAlerts','errReports'];
 const S={projects:[],budgetItems:[],vendors:[],invoices:[],receivables:[],pettyCash:[],recurring:[],rentals:[],cheques:[],contracts:[],wealth:[],accounts:[],txns:[],tuition:[],users:[],syncLog:[],
  settings:{currency:'ر.ع',decimalPlaces:3,warningThresholdPercent:75,warrantyAlertDays:30,dueDateReminderDaysBefore:3,vatRate:5,
   currencies:[{code:'ر.ع',rate:1},{code:'USD',rate:0.3845},{code:'AED',rate:0.1047},{code:'SAR',rate:0.1025}],
@@ -16151,7 +16151,7 @@ async function fetchFeed(){if(PLAT==='desktop')return window.fawateerDesktop.upd
 async function checkUpdates({silent=false}={}){if(PLAT==='browser'){if(!silent)toast('التحديث التلقائي متاح في برنامج وندوز وتطبيق أندرويد');return null}
  try{if(!silent)toast('جارٍ البحث عن تحديث…');const f=await fetchFeed(),sh=await shellInfo();
   const shellNew=PLAT==='desktop'?cmpVer(f.desktop?.version,sh.version)>0:num(f.android?.versionCode)>num(sh.build);
-  const webNew=num(f.web)>APP_BUILD;UPD={f,sh,shellNew,webNew,at:nowISO()};S.settings.lastUpdCheck=today();await saveSettings();
+  const webNew=num(f.web)>APP_BUILD;UPD={f,sh,shellNew,webNew,at:nowISO()};S.settings.lastUpdCheck=today();S.settings.lastUpdAt=nowISO();await saveSettings();
   if(webNew||shellNew)updateModal();else if(!silent)toast('لديك أحدث إصدار');if(USER)rerender();return UPD}
  catch(e){if(!silent)toast(''+(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':e.message));return null}}
 function updateModal(){if(!UPD)return;const {f,shellNew,webNew}=UPD;
@@ -16411,7 +16411,11 @@ document.addEventListener('keydown',e=>{if(e.target.id==='cmdQ'&&e.key==='Enter'
  if(!S.settings.seqResetV18){S.settings.seqResetV15=1;S.settings.seqResetV16=1;S.settings.seqResetV17=1;S.settings.seqResetV18=1;S.settings.cloudSeq=0;await saveSettings()}
  if(!S.settings.seqResetV20){S.settings.seqResetV20=1;S.settings.cloudSeq=0;await saveSettings()}
  render();maybeNotify();startCloud();if(PLAT==='mobile')setTimeout(notifBoot,3500);setTimeout(()=>{if(!cloudTok())bgJobs();else setTimeout(()=>maybeAutoBackup(),20000)},4000);setInterval(bgJobs,30*60000);if(PLAT==='mobile'&&S.settings.pairing&&S.settings.autoSync!==false)setTimeout(()=>syncNow({silent:true}),1200);
- if(PLAT!=='browser'&&S.settings.autoUpdate!==false&&S.settings.lastUpdCheck!==today())setTimeout(()=>checkUpdates({silent:true}),4000)})();
+ /* البحث عن تحديث كل 3 ساعات، وعند العودة إلى التطبيق، بدل مرة يومياً */
+ const updDue=()=>PLAT!=='browser'&&S.settings.autoUpdate!==false&&Date.now()-Date.parse(S.settings.lastUpdAt||0)>3*3600e3;
+ if(updDue())setTimeout(()=>checkUpdates({silent:true}),4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&updDue()&&!$('#modal').classList.contains('open'))setTimeout(()=>checkUpdates({silent:true}),1500)});
+ setInterval(()=>{if(!document.hidden&&updDue()&&!$('#modal').classList.contains('open'))checkUpdates({silent:true})},30*60000)})();
 </script>
 </body>
 </html>
