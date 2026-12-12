@@ -23,6 +23,7 @@ async def main():
     await pc.click('[data-act=demo]'); await pc.wait_for_timeout(5000)
     await E("""(async()=>{await save('accounts',{id:'acc_b',name:'بنك مسقط',type:'bank',openingBalance:5000,openingDate:'2026-01-01'});
       await save('tuition',{id:'tu_k',who:'child',person:'سارة',stage:'school',level:'الصف الخامس',institution:'مدرسة الرواد',year:'2026/2027',total:1200,installments:[{id:'i1',dueDate:addMonths(today(),1),amount:600},{id:'i2',dueDate:addMonths(today(),4),amount:600}],payments:[]});
+      await save('recurring',{id:'rcr_e',name:'كهرباء البيت',billType:'electricity',variable:false,amount:22,frequency:'monthly',nextDate:today(),active:true});
       await save('tuition',{id:'tu_me',who:'self',person:'خالد',stage:'university',level:'ماجستير',institution:'الجامعة',year:'2026/2027',total:3000,installments:[],payments:[]})})()""")
     # إنشاء مصروف البيت من الواجهة
     await E("location.hash='#/household'"); await pc.wait_for_timeout(300); await pc.click('[data-act=hhNew]'); await pc.wait_for_timeout(200)
@@ -50,7 +51,7 @@ async def main():
     await ph.screenshot(path='f_wife_home.png')
     mine=await P("live('invoices').find(i=>i.vendorName==='سوق الخضار')"); print('wife expense', mine['_owner']==w['id'], mine['category'], mine['pettyCashId']==hh)
     # محاولات غير مسموحة من الواجهة
-    print('wife delete admin', await P("(async()=>{const i=byId('invoices','inv_admin_hh');if(!i)return 'none';await softDelete('invoices',i.id,'x');return !!byId('invoices',i.id)})()"))
+    print('wife delete admin', await P("(async()=>{const i=byId('invoices','inv_admin_hh');if(!i)return 'none';let m='';try{await softDelete('invoices',i.id,'x')}catch(e){m=e.message}return !!byId('invoices',i.id)&&m.includes('حذف')})()"))
     print('wife self tuition opts', await P("(()=>{studyModal(null);const o=$$('#st_who option').map(x=>x.value).join(',');closeModal();return o})()"))
     await P("location.hash='#/studyone/tu_k'"); await ph.wait_for_timeout(300); await P("closeModal()"); await ph.click('[data-act=stPay]'); await ph.wait_for_timeout(300); await ph.fill('#rp_amt','600'); await ph.click('[data-act=stPaySave]'); await ph.wait_for_timeout(500)
     await sync(ph); print('wife push denied?', 'none')
@@ -61,9 +62,29 @@ async def main():
     await E("location.hash='#/settings'"); await pc.wait_for_timeout(1200); await pc.click('[data-act=permEdit]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permTpl][data-v=viewer]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permSave]'); await pc.wait_for_timeout(800)
     print('server perms', w['perms']['tpl'])
     await P("window._meAt=0;syncNow({silent:true})"); await ph.wait_for_timeout(5000)
-    print('viewer data', await P("[USER.perms.tpl,live('receivables').length>0,live('projects').length>0]"), 'viewer write', await P("(async()=>{await commit('projects',{...live('projects')[0],name:'x'},'x');return live('projects')[0].name!=='x'})()"))
+    print('viewer data', await P("[USER.perms.tpl,live('receivables').length>0,live('projects').length>0]"), 'viewer write', await P("(async()=>{let m='';try{await commit('projects',{...live('projects')[0],name:'x'},'x')}catch(e){m=e.message}return live('projects')[0].name!=='x'&&m.includes('مشاهدة')})()"))
     await E("location.hash='#/settings'"); await pc.wait_for_timeout(1200); await pc.click('[data-act=permEdit]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permTpl][data-v=family]'); await pc.wait_for_timeout(200); await pc.click('[data-act=permSave]'); await pc.wait_for_timeout(800)
     await P("window._meAt=0;syncNow({silent:true})"); await ph.wait_for_timeout(5000)
     print('back to family', await P("[USER.perms.tpl,live('receivables').length,live('projects').length,live('invoices').some(i=>i.vendorName==='سوق الخضار')]"))
+
+    # ===== حالة المستخدم: كل الأقسام «مشاهدة» =====
+    # أولاً: دفعة سُجّلت بصلاحية قديمة ثم قُلِّصت الصلاحية قبل رفعها
+    await P("location.hash='#/bills'"); await ph.wait_for_timeout(800); await P("closeModal()")
+    print('family can pay bill', await P("$$('#view [data-act=billPay]').length>0"))
+    await P("S.settings.cloud.user=USER;window._lastClick=0"); await P("(async()=>{CS=true})()")
+    await ph.click('#view [data-act=billPay]'); await ph.wait_for_timeout(500); await ph.click('[data-act=billPaySave]'); await ph.wait_for_timeout(500)
+    print('paid locally', await P("live('invoices').some(i=>i.recurringId==='rcr_e'&&i.status==='paid')"))
+    allview={'tpl':'family','custom':True,'c':{'txns':1,'rentals':1,'tuition':1,'vendors':1,'accounts':1,'invoices':1,'pettyCash':1,'recurring':1,'receivables':1},'scope':{'inv':['pettyCash','bills'],'accounts':[],'pettyCash':[hh]}}
+    w['perms']=allview
+    await P("CS=false;window._meAt=0;syncNow({silent:true})"); await ph.wait_for_timeout(5000)
+    print('after reduce', await P("[USER.perms.c.recurring,live('invoices').some(i=>i.recurringId==='rcr_e'&&i.status==='paid')]"), 'server unpaid', not any(v['data'].get('recurringId')=='rcr_e' and v['data'].get('status')=='paid' for v in M.recs.values()))
+    # ثانياً: الأزرار مخفية في كل الأقسام
+    for h in ['#/bills','#/studyone/tu_k','#/household','#/']:
+      await P(f"location.hash='{h}'"); await ph.wait_for_timeout(600)
+    print('buttons hidden', await P("(async()=>{const o={};for(const h of ['#/bills','#/studyone/tu_k','#/household','#/','#/archive']){location.hash=h;await new Promise(r=>setTimeout(r,500));o[h]=$$('#view [data-act=billPay],#view [data-act=stPay],#view [data-act=hhAdd],#view [data-act=open][data-h^=\"#/invform\"]').length}o.fab=$('#fab').hidden;o.mic=!$('#micBtn')||getComputedStyle($('#micBtn')).display==='none';return JSON.stringify(o)})()"))
+    await P("location.hash='#/bills'"); await ph.wait_for_timeout(600); await ph.screenshot(path='f_view_bills.png')
+    # ثالثاً: محاولة مباشرة تُرفض برسالة واضحة دون نجاح وهمي
+    print('direct attempt', await P("(async()=>{window._lastClick=Date.now();try{const inv=live('invoices').find(i=>i.recurringId==='rcr_e');await save('invoices',{...inv,status:'paid'});return 'saved'}catch(e){return e.message}})()"))
+    print('invform route', await P("(async()=>{location.hash='#/invform/new';await new Promise(r=>setTimeout(r,500));return $('#view').innerText.includes('غير متاح')})()"))
     print('ERR',errs); await b.close()
 asyncio.run(main())

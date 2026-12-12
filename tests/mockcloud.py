@@ -64,6 +64,10 @@ class Mock:
           else: d.pop('_owner',None)
           lv=s.lvl(p,r['coll'])
           ok=lv>=2 and s.can_read(p,r['coll'],d,u['id']) and (od is None or s.can_read(p,r['coll'],od,u['id'])) and (not dele or lv>=3 or od is None or od.get('_owner')==u['id'])
+          if ok and r['coll']=='pettyCash' and lv<3: ok=False
+          if ok and r['coll']=='invoices':
+            if (d.get('recurringId') or (od or {}).get('recurringId')) and s.lvl(p,'recurring')<2: ok=False
+            if ok and (d.get('pettyCashId') or (od or {}).get('pettyCashId')) and s.lvl(p,'pettyCash')<2: ok=False
           if not ok: dn+=1; continue
         if not cur or r['updated_at']>cur['upd']:
           s.seq+=1; s.recs[k]={'coll':r['coll'],'data':d,'upd':r['updated_at'],'seq':s.seq,'del':dele}; n+=1
