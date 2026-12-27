@@ -22,3 +22,4 @@
 - عمود `fw.users.perms` (jsonb). القيمة null تعني صلاحية كاملة. الشكل: `{tpl, c:{coll:0..3}, scope:{tuitionWho, pettyCash, accounts, projects, inv}}`.
 - `fw.can_read(perms, coll, data, uid)` تقرر ما يُرسل في `fw_pull` وما يُقبل في `fw_push`، وتُطبَّق على الصور عبر `fw.img_ok`. الحقل `_owner` يُختم من السحابة على كل سجل جديد يضيفه عضو محدود.
 - `fw_set_perms(token, user, perms)` للمدير فقط. `fw_add_member` يقبل `p_perms`.
+- (2.4) مصروف من عُهدة (`pettyCashId`) تحكمه صلاحية `pettyCash` لا `invoices`: المستوى 2 يضيف ويعدّل ويحذف ما يملكه، والمستوى 3 يعدّل الكل. لا يُقبل معه `recurringId` ولا توزيع على مشاريع، ولا نقله خارج العُهد المسموحة.

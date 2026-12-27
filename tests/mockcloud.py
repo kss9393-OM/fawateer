@@ -11,6 +11,7 @@ class Mock:
   def ins(s,p,k,v): sc=p.get('scope') or {}; return k not in sc or (v is not None and v in sc[k])
   def can_read(s,p,c,d,uid):
     if p is None: return True
+    if c=='invoices' and d.get('pettyCashId') and s.lvl(p,'pettyCash')>=1 and s.ins(p,'pettyCash',d.get('pettyCashId')): return True
     if s.lvl(p,c)<1: return False
     if d.get('_owner')==uid: return True
     sc=p.get('scope') or {}
@@ -62,12 +63,15 @@ class Mock:
           if od is None: d['_owner']=u['id']
           elif '_owner' in od: d['_owner']=od['_owner']
           else: d.pop('_owner',None)
-          lv=s.lvl(p,r['coll'])
-          ok=lv>=2 and s.can_read(p,r['coll'],d,u['id']) and (od is None or s.can_read(p,r['coll'],od,u['id'])) and (not dele or lv>=3 or od is None or od.get('_owner')==u['id'])
-          if ok and r['coll']=='pettyCash' and lv<3: ok=False
-          if ok and r['coll']=='invoices':
-            if (d.get('recurringId') or (od or {}).get('recurringId')) and s.lvl(p,'recurring')<2: ok=False
-            if ok and (d.get('pettyCashId') or (od or {}).get('pettyCashId')) and s.lvl(p,'pettyCash')<2: ok=False
+          own=od is None or od.get('_owner')==u['id']
+          if r['coll']=='invoices' and (d.get('pettyCashId') or (od or {}).get('pettyCashId')):
+            lv=s.lvl(p,'pettyCash')
+            ok=lv>=2 and bool(d.get('pettyCashId')) and s.ins(p,'pettyCash',d.get('pettyCashId')) and (od is None or (bool(od.get('pettyCashId')) and s.ins(p,'pettyCash',od.get('pettyCashId')))) and not d.get('recurringId') and not (od or {}).get('recurringId') and not (d.get('allocations') or []) and (lv>=3 or own)
+          else:
+            lv=s.lvl(p,r['coll'])
+            ok=lv>=2 and s.can_read(p,r['coll'],d,u['id']) and (od is None or s.can_read(p,r['coll'],od,u['id'])) and (not dele or lv>=3 or own)
+            if ok and r['coll']=='pettyCash' and lv<3: ok=False
+            if ok and r['coll']=='invoices' and (d.get('recurringId') or (od or {}).get('recurringId')) and s.lvl(p,'recurring')<2: ok=False
           if not ok: dn+=1; continue
         if not cur or r['updated_at']>cur['upd']:
           s.seq+=1; s.recs[k]={'coll':r['coll'],'data':d,'upd':r['updated_at'],'seq':s.seq,'del':dele}; n+=1

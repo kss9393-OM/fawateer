@@ -8,6 +8,8 @@ async def setup(p,mobile,tag,dark=False):
   b=await p.chromium.launch(); errs=[]
   ctx=await b.new_context(viewport={'width':390,'height':844} if mobile else {'width':1366,'height':800},device_scale_factor=2 if mobile else 1,color_scheme='dark' if dark else 'light')
   pg=await ctx.new_page(); await pg.route('https://tcwurdqdgqjohelgpvtp.supabase.co/**',route)
+  # تاريخ ثابت في منتصف الشهر: نتائج الاختبار تعتمد على اليوم (فاتورة تستحق يوم 1 من الشهر التالي)
+  import datetime as _dt; await pg.clock.install(time=_dt.datetime(2026,12,12,10,0,0))
   if mobile: await pg.add_init_script("window.Capacitor={isNativePlatform:()=>true,Plugins:{}}")
   else: await pg.add_init_script("window.BK=[];window.fawateerDesktop={netInfo:async()=>({hostname:'PC',ips:[],version:'1.5.0'}),onApi:()=>{},appReady:()=>{},updCheck:async()=>({web:0,desktop:{version:'1.5.0'}}),bkSave:async o=>{BK.push({name:o.name,len:o.b64.length,keep:o.keep});return{dir:'C:/Docs/Fawateer Backups',path:'x'}},bkOpen:async()=>''}")
   pg.on('pageerror',lambda e:errs.append(str(e)))
