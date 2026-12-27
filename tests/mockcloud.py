@@ -67,6 +67,11 @@ class Mock:
           if r['coll']=='invoices' and (d.get('pettyCashId') or (od or {}).get('pettyCashId')):
             lv=s.lvl(p,'pettyCash')
             ok=lv>=2 and bool(d.get('pettyCashId')) and s.ins(p,'pettyCash',d.get('pettyCashId')) and (od is None or (bool(od.get('pettyCashId')) and s.ins(p,'pettyCash',od.get('pettyCashId')))) and not d.get('recurringId') and not (od or {}).get('recurringId') and not (d.get('allocations') or []) and (lv>=3 or own)
+            if ok:
+              pcr=s.recs.get((u['ws'],'pettyCash',d.get('pettyCashId')))
+              if not (pcr and pcr['data'].get('household')):
+                if (od or {}).get('approval')=='approved': ok=False
+                elif not dele: d.pop('approvedBy',None); d.pop('approvedAt',None); d['approval']='pending'
           else:
             lv=s.lvl(p,r['coll'])
             ok=lv>=2 and s.can_read(p,r['coll'],d,u['id']) and (od is None or s.can_read(p,r['coll'],od,u['id'])) and (not dele or lv>=3 or own)

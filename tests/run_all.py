@@ -33,9 +33,10 @@ CHECKS = {
     't_propinfo.py': ['info closed for new True',"saved {'usage': 'resCom', 'surveyNo': '2-11-14-03-0045', 'plotNo': '312', 'blockNo': '14', 'landArea': 600, 'builtArea': 1450, 'deedNo': '2019/55812', 'mapUrl': 'https://maps.app.goo.gl/abc123XYZ', 'units': 2}",'مساحة الأرض 600 م² | مساحة البناء 1,450 م²','قيمة المتر التقديرية 300.000','badge سكني تجاري map https://maps.app.goo.gl/abc123XYZ','copied 2-11-14-03-0045','info open on edit True 312',"bad url '' fallback True",'list badge سكني تجاري','empty prompt True'],
     't_theme.py': ['accents كلاسيكي,وردي,أزرق,بنفسجي,كحلي,رمادي default classic',"pink ['pink', '#c2185b', 'pink', 'rgb(194, 24, 91)']",'pink dark #f06292',"classic ['classic', '#0f766e']",'persist navy'],
     't_permsync.py': ['family projects 0',"after reopen ['viewer', 2, 4, 6]",'self-heal 2','write buttons {}','fab True'],
+    't_custody.py': ["saved perms {'pettyCash': 2} {'pettyCash': ['pc_bro']","bro data {'pc': 'عُهدة سالم - البناء', 'inv': 0, 'projects': 0, 'debts': 0, 'vendors': 0, 'rentals': 0, 'acc': 0}",'bro nav home,household:عُهدتي,devices,settings','custody cats مواد بناء,وقود السيارة,صيانة','self approve pending','general inv denied','other custody denied',"server [('مؤسسة الإسمنت', 'pending'), ('محطة شل', 'pending')]",'admin alert 2 فاتورة عُهدة بانتظار اعتمادك','approvals list 2','default project True True',"admin state ['approved', '[[true,true,120]]', 'rejected', 'الصورة غير واضحة']","bro sees ['approved', 'rejected', True, True, True]",'edit approved denied','resubmitted pending',"admin after ['pending', 1, True]"],
     't_diag.py': ['ok:السحابة', 'ok:البصمة أو الوجه', 'ok:ملفات التطبيق', "reported [('act:boom · عطل تجريبي', 'mobile'"],
 }
-ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py', 't_fin.py', 't_nav.py', 't_props.py', 't_assets.py', 't_study.py', 't_family.py', 't_propinfo.py', 't_theme.py', 't_permsync.py']
+ORDER = ['t_merge.py', 't_v17a.py', 't_v17b.py', 't_v17c.py', 't_bills.py', 't_rent.py', 't_bio.py', 't_v15.py', 't_cloud.py', 't_desk.py', 't_shots.py', 't_idb.py', 't_diag.py', 't_fin.py', 't_nav.py', 't_props.py', 't_assets.py', 't_study.py', 't_family.py', 't_propinfo.py', 't_theme.py', 't_permsync.py', 't_custody.py']
 
 
 def run(name):
