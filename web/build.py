@@ -17,6 +17,18 @@ for f in sorted(_g.glob(os.path.join(V,'icons','*.svg'))):
   t=open(f,encoding='utf-8').read();inner=_re.search(r'<svg[^>]*>(.*)</svg>',t,_re.S).group(1).strip()
   sym.append(f'<symbol id="i-{os.path.basename(f)[:-4]}" viewBox="0 0 24 24">{inner}</symbol>')
 s=s.replace('__APPICON_WEBP__',open(os.path.join(V,'appicon.webp.b64')).read().strip()).replace('__FAVICON_PNG__',open(os.path.join(V,'favicon.png.b64')).read().strip())
+# قاموس الإنجليزية (i18n/en.json) يُبنى من ملفات الترجمة؛ والنصوص الجديدة غير المترجمة تُعرض عربية مع تنبيه هنا
+_I=os.path.join(H,'..','i18n')
+if os.path.exists(os.path.join(_I,'en.json')):
+  _en=open(os.path.join(_I,'en.json'),encoding='utf-8').read().replace('</script','<\\/script')
+  try:
+    import subprocess,json as _j;_r=subprocess.run(['python3','tools/i18n_extract.py'],cwd=os.path.join(H,'..'),capture_output=True,text=True)
+    _d=_j.loads(_en);_k=_j.load(open(os.path.join(_I,'keys.json'),encoding='utf-8'));_t=_j.load(open(os.path.join(_I,'tpl.json'),encoding='utf-8'))
+    _m=[x for x in _k if x not in _d['s'] and x!='ال' and not all(c in '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹' for c in x)];_mt=[x for x in _t if x not in _d['t']]
+    if _m or _mt:print('i18n: %d نص و%d قالب بلا ترجمة (أضفها إلى i18n/*.tsv ثم tools/i18n_build.py)'%(len(_m),len(_mt)))
+  except Exception as _e:print('i18n check skipped',_e)
+  s=s.replace('__I18N_EN__',_en,1)
+else:s=s.replace('__I18N_EN__','{"s":{},"t":{}}',1)
 s=s.replace('<!--__ICONS__-->','<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><!-- Lucide icons, ISC License -->'+''.join(sym)+'</svg>',1)
 os.makedirs(os.path.join(H,'dist'),exist_ok=True)
 open(os.path.join(H,'dist','index.html'),'w',encoding='utf-8').write(s)

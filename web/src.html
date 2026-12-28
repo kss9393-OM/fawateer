@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"><script>try{if(localStorage.getItem('fw_lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(_){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -508,6 +508,14 @@ html.dark[data-accent=graphite]{--pri:#94a3b8;--pri-h:#b6c2d1;--pri2:#222a35;--p
 .acc.on{border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 30%,transparent);font-weight:600}
 
 .lim-custody a[data-tab=exp],.lim-custody a[data-tab=inc],.lim-custody a[data-tab=money]{display:none!important}
+
+/* ===== اللغة ===== */
+.langbtn{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-start:12px;z-index:3000;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#auth.open~.langbtn{display:block}#welcome.open~.langbtn{display:none!important}
+html[lang=en] body{letter-spacing:0}
+
+/* الإنجليزية: الأسهم الاتجاهية تنقلب مع اتجاه الصفحة */
+html[dir=ltr] svg.i:has(use[href="#i-chevron-left"]),html[dir=ltr] svg.i:has(use[href="#i-chevron-right"]),html[dir=ltr] svg.i:has(use[href="#i-arrow-left"]),html[dir=ltr] svg.i:has(use[href="#i-arrow-right"]){transform:scaleX(-1)}
 </style>
 </head>
 <body>
@@ -530,7 +538,7 @@ html.dark[data-accent=graphite]{--pri:#94a3b8;--pri-h:#b6c2d1;--pri2:#222a35;--p
 <div id="lock" class="lockscr"><div class="lockic"><svg class="i " aria-hidden="true"><use href="#i-lock"/></svg></div><h2 id="lockTitle">التطبيق مقفل</h2><div id="lockSub" class="small" style="opacity:.85"></div>
  <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><div class="err" id="lockErr"></div>
  <div class="btns" style="justify-content:center"><button class="btn" id="lockOk">فتح</button><button class="btn ghost" id="lockCancel" style="color:#fff">إلغاء</button></div></div>
-<div id="auth" class="authscr"></div><div id="welcome" class="welcomescr" role="dialog" aria-modal="true" aria-label="الترحيب"></div>
+<div id="auth" class="authscr"></div><div id="welcome" class="welcomescr" role="dialog" aria-modal="true" aria-label="الترحيب"></div><button id="langBtn" class="langbtn" data-act="toggleLang" data-noi18n type="button" aria-label="Language">English</button>
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn" hidden>تراجع</button></div>
 <div id="printArea"></div>
 
@@ -587,6 +595,55 @@ const TEMPLATES={
 };
 
 /* ================= التخزين المحلي ================= */
+/* ================= اللغة ================= */
+/* الواجهة مكتوبة بالعربية، وفي الوضع الإنجليزي تُترجم النصوص الظاهرة عند إدراجها في الصفحة من قاموس i18n/en.json.
+   بيانات المستخدم (الأسماء والملاحظات) تبقى كما كُتبت. تبديل اللغة يعيد تحميل التطبيق. */
+const I18N=__I18N_EN__;
+const LANG=(()=>{try{return localStorage.getItem('fw_lang')==='en'?'en':'ar'}catch(_){return 'ar'}})();
+const IS_EN=LANG==='en';
+Object.assign(I18N.s,{'ر.ع':'OMR','ر.س':'SAR','د.إ':'AED','د.ك':'KWD','د.ب':'BHD','ر.ق':'QAR','م²':'m²','م2':'m²','تحويلات كثيرة':'Too many redirects','انتهت مهلة الاتصال':'Connection timed out','ملف المثبّت غير صالح':'The installer file is invalid','البرنامج غير جاهز':"The app isn't ready",'انتهت المهلة':'Timed out','يدوياً':'manually','تعذّر تشغيل المثبّت تلقائياً، وفُتح مجلده: شغّل الملف':"Couldn't start the installer automatically, so its folder was opened: run the file",'حفظ الملف':'Save file','فواتيري':'Fawateeri','#وسم':'#tag','ينا':'Jan','فبر':'Feb','مار':'Mar','أبر':'Apr','ماي':'May','يون':'Jun','يول':'Jul','أغس':'Aug','سبت':'Sep','أكت':'Oct','نوف':'Nov','ديس':'Dec','من':'of'});
+const AR_CH=/[\u0600-\u06FF]/;
+const TRC=new Map();let TPL_RX=null;
+const NUMTOK=/[-+]?\d[\d,.:\/%]*|[A-Za-z][\w.@\-]*/g;
+function trPunct(t){return t.replace(/،/g,',').replace(/؛/g,';').replace(/؟/g,'?').replace(/«/g,'“').replace(/»/g,'”').replace(/ـ/g,'')}
+function trTplRx(){if(TPL_RX)return TPL_RX;const esc_=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s*');
+ TPL_RX=Object.entries(I18N.t).filter(([k])=>!/\}\s*\{/.test(k)&&(k.replace(/\{\d\}/g,'').match(/[\u0600-\u06FF]/g)||[]).length>=6).map(([k,v])=>{const parts=k.split(/(\{\d\})/);const ord=[];let rx='^';for(const p of parts){const m=p.match(/^\{(\d)\}$/);if(m){ord.push(+m[1]);rx+='(.+?)'}else rx+=esc_(p)}return{rx:new RegExp(rx+'$'),ord,v,len:k.length,lits:parts.filter(x=>!/^\{\d\}$/.test(x)).map(x=>x.trim()).filter(Boolean)}}).sort((a,b)=>b.len-a.len);return TPL_RX}
+function trWords(run){const w=run.split(' ');const out=[];let i=0;while(i<w.length){let hit=0;for(let j=w.length;j>i;j--){const ph=w.slice(i,j).join(' ');const e=I18N.s[ph];if(e!=null){out.push(e);i=j;hit=1;break}}if(!hit){out.push(w[i]);i++}}return out.join(' ')}
+const TR_PUN=/^([\s.:،,!؟?·\-–—()…]*)([\s\S]*?)([\s.:،,!؟?·\-–—()…]*)$/;
+const AR_RUN=/[\u0600-\u06FF][\u0600-\u06FF\s«»،؛؟\u0640\u064B-\u065F]*[\u0600-\u06FF»؟]|[\u0600-\u06FF]/g;
+function trPre(c){return c.replace(/ر\.ع\.?/g,'OMR').replace(/(\d{4})\s?ر([1-4])\b/g,'$1 Q$2').replace(/(\d{1,2}:\d{2}(?::\d{2})?)\s?ص/g,'$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?)\s?م(?![\u0600-\u06FF])/g,'$1 PM')}
+function trCore(c){
+ c=trPre(c);if(!AR_CH.test(c))return c;
+ let r=I18N.s[c];if(r!=null)return r;
+ {const m=c.match(TR_PUN);if(m&&(m[1]||m[3])&&m[2]){const e=I18N.s[m[2]];if(e!=null)return m[1]+e+m[3]}}
+ /* كل مقطع عربي معروف بمفرده (مثل «مشروع › بند») */
+ {const runs=c.match(AR_RUN)||[];if(runs.length>1&&runs.every(x=>{const k=x.trim();return I18N.s[k]!=null||(k.match(TR_PUN)&&I18N.s[k.match(TR_PUN)[2]]!=null)}))return c.replace(AR_RUN,run=>{const k=run.trim();const m=k.match(TR_PUN);return run.replace(k,I18N.s[k]!=null?I18N.s[k]:m[1]+I18N.s[m[2]]+m[3])})}
+ /* نص مركّب بفواصل واضحة: يُترجم كل جزء على حدة */
+ for(const sep of [' · ',' › ',' | ']){if(c.includes(sep))return c.split(sep).map(x=>trCore(x)).join(sep)}
+ const vals=[];let n=0;const key=c.replace(NUMTOK,m=>{vals.push(m);return '{'+(n++)+'}'});
+ if(n){const fill=v=>v.replace(/\{(\d)\}/g,(_,i)=>vals[+i]??'');r=I18N.t[key];if(r!=null)return fill(r);const m=key.match(TR_PUN);if(m&&m[2]&&I18N.t[m[2]]!=null)return m[1]+fill(I18N.t[m[2]])+m[3]}
+ if(c.length<=160)for(const t of trTplRx()){if(!t.lits.every(l=>c.includes(l)))continue;const m=c.match(t.rx);if(m){return t.v.replace(/\{(\d)\}/g,(_,i)=>{const g=m[1+t.ord.indexOf(+i)];return g==null?'':trText(g)})}}
+ if(/[،,] /.test(c)){const parts=c.split(/([،,] )/);if(parts.length>2)return parts.map((x,i)=>i%2?x:trCore(x)).join('')}
+ return c.replace(AR_RUN,run=>{const k=run.trim();const e=I18N.s[k];return e!=null?run.replace(k,e):trWords(run)})}
+const TRO=new Set();
+function trText(t){if(!IS_EN||!t||!AR_CH.test(t)||TRO.has(t))return t;let c=TRC.get(t);if(c!==undefined)return c;
+ const lead=t.match(/^\s*/)[0],trail=t.match(/\s*$/)[0],core=t.trim().replace(/\s+/g,' ');c=lead+trPunct(trCore(core))+trail;if(window.I18N_DEBUG&&AR_CH.test(c))(window.I18N_MISS=window.I18N_MISS||new Set()).add(core);if(TRC.size>20000){TRC.clear();TRO.clear()}TRC.set(t,c);TRO.add(c);return c}
+const TR_ATTR=['placeholder','title','aria-label','alt'];
+/* حارس: نص يُعاد تعيينه مرات متتالية (ترجمة لا تستقر) يُترك كما هو بدل حلقة لا تنتهي */
+const TR_N=new WeakMap();let TR_TICK=0;setInterval(()=>{TR_TICK++},1000);
+function trSet(n){const v=trText(n.nodeValue);if(v===n.nodeValue)return;const c=TR_N.get(n);if(c&&c.t===TR_TICK){if(++c.n>4){if(c.n===5)console.warn('i18n-unstable',JSON.stringify(n.nodeValue),JSON.stringify(v));return}}else TR_N.set(n,{t:TR_TICK,n:1});n.nodeValue=v}
+function trNode(root){if(!IS_EN||!root)return;
+ if(root.nodeType===3){if(AR_CH.test(root.nodeValue)){const p=root.parentNode;if(p&&p.closest&&p.closest('script,style,textarea,[data-noi18n]'))return;trSet(root)}return}
+ if(root.nodeType!==1)return;if(root.matches&&root.matches('script,style,textarea,[data-noi18n]'))return;
+ for(const a of TR_ATTR){const v=root.getAttribute&&root.getAttribute(a);if(v&&AR_CH.test(v)){const t=trText(v);if(t!==v)root.setAttribute(a,t)}}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+ while((n=w.nextNode())){if(n.nodeType===3){if(AR_CH.test(n.nodeValue)){const p=n.parentNode;if(p&&p.closest('script,style,textarea,[data-noi18n]'))continue;trSet(n)}}
+  else for(const a of TR_ATTR){const v=n.getAttribute(a);if(v&&AR_CH.test(v)){const t=trText(v);if(t!==v)n.setAttribute(a,t)}}}}
+if(IS_EN){document.documentElement.lang='en';document.documentElement.dir='ltr';document.documentElement.classList.add('lang-en');
+ const go_=()=>{const lb=document.getElementById('langBtn');if(lb)lb.textContent='العربية';trNode(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else for(const a of m.addedNodes)trNode(a)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TR_ATTR})};
+ document.body?go_():document.addEventListener('DOMContentLoaded',go_)}
+async function setLang(l){try{localStorage.setItem('fw_lang',l)}catch(_){}if(typeof S!=='undefined'&&S.settings){S.settings.lang=l;try{await saveSettings()}catch(_){}}location.reload()}
+
 const COLLS=['projects','budgetItems','vendors','invoices','receivables','pettyCash','recurring','rentals','cheques','contracts','wealth','accounts','txns','tuition','users'];
 const STORES=[...COLLS,'images','tombstones','syncLog','meta'];
 const SECURE_KEYS=['navCollapsed','cloud','cloudWs','cloudSeq','cloudPushedAt','updFeed','otaPending','lastUpdCheck','lastUpdAt','accent','permsPulledFor','autoUpdate','appPinHash','recPinHash','pinSalt','lastProjectId','lastFullExportAt','lastNotifyDate','pairing','devices','pcId','deviceId','rememberUserId','autoSync','lastSyncAt','lastAutoBackupAt','autoBackupInfo','seqResetV15','seqResetV16','seqResetV17','seqResetV18','seqResetV20','lastCloudUser','bioLock','welcomeSeen','notifs','notifHour','notifAsked','dismissedAlerts','errReports'];
@@ -804,7 +861,7 @@ function render(keep){
   case 'backup':v=vBackup(q);break;case 'settings':v=vSettings();break;case 'devices':v=vDevices();break;case 'trash':v=vTrash();break;case 'prices':v=vPrices(q);break;case 'recurring':case 'bills':v=vBills(q);break;case 'rents':v=vRents(q);break;case 'properties':v=vProperties();break;case 'occupancy':v=vOcc();break;case 'property':v=vProperty(parts[1]);break;case 'cheques':v=vCheques(q);break;case 'hub':v=vHub(parts[1]);break;case 'accounts':v=vAccounts(q);break;case 'account':v=vAccount(parts[1]);break;case 'recon':v=vRecon();break;case 'props':v=vProps(q);break;case 'aging':v=vAging();break;case 'vat':v=vVat(q);break;case 'diag':v=vDiag();break;case 'contracts':v=vContracts();break;case 'contract':v=vContract(parts[1]);break;case 'wealth':v=vWealth();break;case 'forecast':v=vForecast();break;case 'rent':v=vRent(parts[1]);break;default:v=vHome()}}
  catch(e){console.error(e);v={title:'خطأ',html:`<div class="card">حدث خطأ: ${esc(e.message)}</div>`,back:true}}
  if(!v)v={title:'غير موجود',html:'<div class="card empty">العنصر غير موجود، وربما نُقل إلى سلة المحذوفات.</div>',back:true};
- $('#title').textContent=v.title;document.title=v.title+' · فواتيري';$('#backBtn').hidden=!v.back;$('#fab').hidden=!v.fab;
+ $('#title').textContent=v.title;document.title=trText(v.title+' · فواتيري');$('#backBtn').hidden=!v.back;$('#fab').hidden=!v.fab;
  $('#lockBtn').hidden=!(appLockOn()||(S.settings.recPinHash&&recUnlocked));const mb=$('#micBtn');if(mb)mb.hidden=!(PLAT==='mobile'||voiceOK())||isDesk();
  $('#view').innerHTML=v.html;{const ht=r==='hub'?parseHash().parts[1]:HUBOF[r]||(r==='home'?'home':(v.tab&&['home','exp','inc','money'].includes(v.tab)?v.tab:'more'));$$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===ht))};if(typeof updSideNav==='function'){updSideNav();const ch=$('#cmdHost');if(ch)ch.innerHTML=isDesk()?cmdBarHTML():''}
  if(v.after)v.after();hydrate($('#view'));if(!keep)window.scrollTo(0,0)}
@@ -894,11 +951,11 @@ function barChart(el,data,avg){if(!el)return;const tip=document.createElement('d
  const draw=()=>{const CC=chartColors();const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const narrow=W<420;
   const padR=narrow?34:44,padL=8,padT=12,padB=26,pw=W-padR-padL,ph=H-padT-padB;
   const mx=Math.max(1,...data.map(d=>d.v),avg||0);const step=niceStep(mx);const top=Math.ceil(mx/step)*step||1;const y=v=>padT+ph-(v/top)*ph;
-  const n=data.length,slot=pw/n,bw=Math.max(6,Math.min(30,slot*.58));let s=`<svg width="${W}" height="${H}" style="direction:ltr" xmlns="http://www.w3.org/2000/svg">`;
+  const n=data.length,slot=pw/n,bw=Math.max(6,Math.min(30,slot*.58));const CX=i=>IS_EN?padL+(i+.5)*slot:padL+pw-(i+.5)*slot;let s=`<svg width="${W}" height="${H}" style="direction:ltr" xmlns="http://www.w3.org/2000/svg">`;
   for(let t=0;t<=top+1e-9;t+=step){const yy=y(t);s+=`<line x1="${padL}" x2="${padL+pw}" y1="${yy}" y2="${yy}" stroke="${t===0?CC.axis:CC.grid}" stroke-width="1"/><text x="${padL+pw+6}" y="${yy+4}" font-size="11" fill="${CC.t3}">${compact(t)}</text>`}
-  data.forEach((d,i)=>{const cx=padL+pw-(i+.5)*slot,x=cx-bw/2,yy=y(d.v),y0=y(0),h=y0-yy,r=Math.min(4,h,bw/2);const cur0=i===n-1;
+  data.forEach((d,i)=>{const cx=CX(i),x=cx-bw/2,yy=y(d.v),y0=y(0),h=y0-yy,r=Math.min(4,h,bw/2);const cur0=i===n-1;
    if(h>0.5)s+=`<path class="bm" data-i="${i}" d="M${x},${y0}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+bw-r}Q${x+bw},${yy} ${x+bw},${yy+r}V${y0}Z" fill="${cur0?CC.bar:CC.bar2}"/>`;
-   if(!narrow||i%2===(n-1)%2)s+=`<text x="${cx}" y="${H-8}" font-size="11" text-anchor="middle" fill="${cur0?CC.ink:CC.t3}" font-weight="${cur0?600:400}">${esc(d.label.slice(0,narrow?3:6))}</text>`;
+   if(!narrow||i%2===(n-1)%2)s+=`<text x="${cx}" y="${H-8}" font-size="11" text-anchor="middle" fill="${cur0?CC.ink:CC.t3}" font-weight="${cur0?600:400}">${esc(IS_EN?trText(d.label).slice(0,3):d.label.slice(0,narrow?3:6))}</text>`;
    s+=`<rect class="hit" data-i="${i}" x="${cx-slot/2}" y="${padT}" width="${slot}" height="${ph}" fill="transparent"/>`});
   if(avg>0){const ya=y(avg);s+=`<line x1="${padL}" x2="${padL+pw}" y1="${ya}" y2="${ya}" stroke="${CC.ink}" stroke-width="1" stroke-dasharray="4 4" opacity=".55"/><text x="${padL+pw-2}" y="${ya-5}" font-size="11" direction="rtl" text-anchor="start" fill="${CC.t2}">المتوسط ${compact(avg)}</text>`}
   el.innerHTML=s+'</svg>';el.appendChild(tip)};
@@ -1350,7 +1407,7 @@ function vDiag(){setTimeout(diagRun,0);return{title:'فحص الجهاز',back:t
  <div class="card"><label class="chk" style="margin:0"><input type="checkbox" id="st_err" ${S.settings.errReports===false?'':'checked'}> إرسال تقارير الأعطال تلقائياً لتحسين البرنامج (نص الخطأ وموضعه فقط، دون أي بيانات مالية)</label></div>`}}
 
 /* ================= إشعارات الهاتف المحلية ================= */
-const LN=()=>PLAT==='mobile'?CAP('LocalNotifications'):null;
+const LN=()=>{const p=PLAT==='mobile'?CAP('LocalNotifications'):null;if(!p||!IS_EN)return p;return new Proxy(p,{get:(t,k)=>k==='schedule'?(o=>t.schedule({...o,notifications:(o.notifications||[]).map(n=>({...n,title:trText(n.title),body:trText(n.body)}))})):(typeof t[k]==='function'?t[k].bind(t):t[k])})};
 const nid=k=>{let h=7;for(const ch of k)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)%2000000000+1};
 function notifPlan(){const H=num(S.settings.notifHour??9)||9;const out=[];const now=Date.now(),lim=now+21*864e5;
  const at=(d,off=0)=>{const x=new Date((d||today())+'T00:00:00');x.setDate(x.getDate()+off);x.setHours(H,0,0,0);return x};
@@ -2164,7 +2221,7 @@ function wModal(w,kind){w=w||{kind,type:kind==='liability'?'loan':'cash',valuedA
 
 /* ================= رسم خطي (يمين ← يسار للزمن) ================= */
 function lineChart(el,labels,series){const w=el.clientWidth||600,h=el.clientHeight||220,pl=8,pr=52,pt=12,pb=26;const all=series.flatMap(s=>s.vals).concat([0]);let mn=Math.min(...all),mx=Math.max(...all);if(mx===mn){mx+=1;mn-=1}
- const pad=(mx-mn)*.08;mn-=pad;mx+=pad;const n=labels.length;const X=i=>w-pr-(n<2?0:i*(w-pr-pl)/(n-1));const Y=v=>pt+(mx-v)/(mx-mn)*(h-pt-pb);
+ const pad=(mx-mn)*.08;mn-=pad;mx+=pad;const n=labels.length;const X=i=>IS_EN?pl+(n<2?0:i*(w-pr-pl)/(n-1)):w-pr-(n<2?0:i*(w-pr-pl)/(n-1));const Y=v=>pt+(mx-v)/(mx-mn)*(h-pt-pb);
  const ticks=[mn,(mn+mx)/2,mx].map(v=>`<text x="${w-pr+6}" y="${Y(v)+4}" class="lc-t" text-anchor="start">${compact(v)}</text><line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" class="lc-g"/>`).join('');
  const zero=mn<0&&mx>0?`<line x1="${pl}" x2="${w-pr}" y1="${Y(0)}" y2="${Y(0)}" class="lc-z"/>`:'';
  const lines=series.map(s=>`<polyline points="${s.vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" class="lc-l ${s.cls}"/>${s.vals.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" class="lc-d ${s.cls} ${v<0?'neg':''}"><title>${esc(labels[i])}: ${esc(mt(v))}</title></circle>`).join('')}`).join('');
@@ -2344,7 +2401,7 @@ const BIO=()=>PLAT==='mobile'?CAP('BiometricAuthNative'):null;
 let BIO_OK_AT=0;
 async function bioInfo(){const B=BIO();if(!B)return null;try{return await B.checkBiometry()}catch(_){return null}}
 async function bioAuth(reason){const B=BIO();if(!B)return{ok:false,code:'unavailable'};
- try{await B.internalAuthenticate({reason:reason||'تحقق من هويتك لفتح فواتيري',androidTitle:'فتح فواتيري',androidSubtitle:'البصمة أو الوجه',cancelTitle:'إلغاء',allowDeviceCredential:true,androidConfirmationRequired:false,androidMaxAttempts:5,androidBiometryStrength:0});BIO_OK_AT=Date.now();return{ok:true}}
+ try{await B.internalAuthenticate({reason:trText(reason||'تحقق من هويتك لفتح فواتيري'),androidTitle:trText('فتح فواتيري'),androidSubtitle:trText('البصمة أو الوجه'),cancelTitle:trText('إلغاء'),allowDeviceCredential:true,androidConfirmationRequired:false,androidMaxAttempts:5,androidBiometryStrength:0});BIO_OK_AT=Date.now();return{ok:true}}
  catch(e){return{ok:false,code:e&&e.code,msg:e&&e.message}}}
 const appLockOn=()=>!!(S.settings.appPinHash||(PLAT==='mobile'&&S.settings.bioLock&&BIO()));
 const longDate=()=>new Intl.DateTimeFormat('ar-OM-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
@@ -2370,7 +2427,7 @@ function introSlides(){return new Promise(async res=>{const inf=await bioInfo();
   {ic:'calendar-check',t:'الإيجارات والفواتير الشهرية',d:'اعرف من دفع الإيجار ومن تأخر، وما المستحق عليك هذا الشهر، وأرسل التذكير عبر واتساب بضغطة.'},
   {ic:canBio?'fingerprint':'shield-check',t:'آمن ومتزامن',d:canBio?'بياناتك محفوظة في حسابك وتتزامن بين الهاتف والكمبيوتر، ويُفتح التطبيق ببصمتك أو وجهك.':'بياناتك محفوظة في حسابك وتتزامن بين الهاتف والكمبيوتر، مع نسخ احتياطي تلقائي على هاتفك.'}];
  w.className='welcomescr intro open';
- w.innerHTML=`<div class="in-skip"><button class="wl-link" id="inSkip">تخطي</button></div>
+ w.innerHTML=`<div class="in-skip"><button class="wl-link" data-act="toggleLang" data-noi18n type="button" style="margin-inline-end:auto">${IS_EN?'العربية':'English'}</button><button class="wl-link" id="inSkip">تخطي</button></div>
  <div class="in-view"><div class="in-track" id="inTrack">${SL.map((x,k)=>`<section class="in-slide" aria-hidden="${k?'true':'false'}">${x.logo?'<div class="in-art applogo big" role="img" aria-label="فواتيري"></div>':`<div class="in-art">${I(x.ic)}</div>`}<h2>${x.t}</h2><p>${x.d}</p></section>`).join('')}</div></div>
  <div class="in-dots" id="inDots">${SL.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="in-act" id="inAct"></div>`;
  const finish=async()=>{S.settings.welcomeSeen=true;await saveSettings();w.className='welcomescr';w.innerHTML='';res(true)};
@@ -2748,6 +2805,7 @@ function vSettings(){const s=S.settings;return{title:'الإعدادات وال�
  <label class="chk"><input type="checkbox" id="st_study" ${s.hideStudy?'':'checked'}> إظهار قسم الرسوم الدراسية</label>
  <button class="btn pri" data-act="saveSettings">حفظ</button></div>
  <div class="card"><h3>المظهر</h3><div class="fg"><div class="f"><span>السمة</span><div class="seg" style="margin:0">${[['auto','حسب النظام'],['light','فاتح'],['dark','داكن']].map(([k,t])=>`<button data-act="setTheme" data-v="${k}" class="${(s.theme||'auto')===k?'on':''}">${t}</button>`).join('')}</div></div>
+ <div class="f"><span data-noi18n>${IS_EN?'Language':'اللغة / Language'}</span><div class="seg">${[['ar','العربية'],['en','English']].map(([k,t])=>`<button data-act="setLang" data-v="${k}" class="${LANG===k?'on':''}" data-noi18n>${t}</button>`).join('')}</div></div>
  <div class="f"><span>لون التطبيق</span><div class="accs">${Object.entries(ACCENTS).map(([k,v])=>`<button data-act="setAccent" data-v="${k}" class="acc ${(s.accent||'classic')===k?'on':''}" aria-pressed="${(s.accent||'classic')===k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')}</div><div class="small muted">لكل جهاز لونه، فيختار كل عضو اللون على هاتفه.</div></div>
  <div class="f"><span>حجم الخط</span><div class="seg" style="margin:0">${[[1,'عادي'],[1.1,'كبير'],[1.2,'أكبر']].map(([k,t])=>`<button data-act="setFont" data-v="${k}" class="${num(s.fontScale||1)===k?'on':''}">${t}</button>`).join('')}</div></div></div></div>
  ${autoBackupCard()}
@@ -2818,7 +2876,7 @@ function sheetXml(rows){let x='<?xml version="1.0" encoding="UTF-8" standalone="
  rows.forEach((r,ri)=>{x+=`<row r="${ri+1}">`;r.forEach((v,ci)=>{const ref=colName(ci)+(ri+1),s=ri===0?' s="1"':(typeof v==='number'?' s="2"':'');
   if(typeof v==='number'&&isFinite(v))x+=`<c r="${ref}"${s}><v>${v}</v></c>`;else if(v!=null&&v!=='')x+=`<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${esc(String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''))}</t></is></c>`});x+='</row>'});
  return x+'</sheetData></worksheet>'}
-async function buildXlsx(sheets){const z=new JSZip(),n=sheets.length;
+async function buildXlsx(sheets){if(IS_EN)sheets=sheets.map(sh=>({...sh,name:trText(sh.name),rows:(sh.rows||[]).map((r,i)=>r.map(c=>typeof c!=='string'?c:i===0?trText(c):(I18N.s[c]!=null?I18N.s[c]:c)))}));const z=new JSZip(),n=sheets.length;
  z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
  z.file('xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${esc(s.name.replace(/[\[\]:*?\/\\]/g,'').slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`);
@@ -3248,6 +3306,7 @@ const ACT={
  toggleRec:async el=>{const r={...byId('recurring',el.dataset.id)};r.active=r.active===false;if(r.active&&r.nextDate<today()&&!await ask(`الموعد القادم (${r.nextDate}) في الماضي، وسيُنشئ التفعيل فواتير للفترات الفائتة. متابعة؟`,{ok:'تفعيل'}))return;await commit('recurring',r,r.active?'تم تفعيل المصروف':'تم إيقاف المصروف');await runRecurring();rerender()},
  delRec:async el=>{if(!await ask('حذف هذه الفاتورة الشهرية؟ تبقى الفواتير المسجلة سابقاً في الأرشيف كما هي.',{ok:'حذف',danger:true}))return;await softDelete('recurring',el.dataset.id,'تم حذف المصروف المتكرر');rerender()},
  setTheme:async el=>{S.settings.theme=el.dataset.v;await saveSettings();applyTheme();rerender()},
+ setLang:el=>{if(el.dataset.v!==LANG)setLang(el.dataset.v)},toggleLang:()=>setLang(IS_EN?'ar':'en'),
  setAccent:async el=>{S.settings.accent=el.dataset.v;await saveSettings();applyTheme();rerender()},
  setFont:async el=>{S.settings.fontScale=num(el.dataset.v)||1;await saveSettings();applyTheme();rerender()},
  bkNow:()=>maybeAutoBackup(true),bkOpen:()=>window.fawateerDesktop&&window.fawateerDesktop.bkOpen&&window.fawateerDesktop.bkOpen(),
@@ -3579,8 +3638,8 @@ async function checkUpdates({silent=false}={}){if(PLAT==='browser'){if(!silent)t
   if(webNew||shellNew)updateModal();else if(!silent)toast('لديك أحدث إصدار');if(USER)rerender();return UPD}
  catch(e){if(!silent)toast(''+(navigator.onLine===false?'لا يوجد اتصال بالإنترنت':e.message));return null}}
 function updateModal(){if(!UPD)return;const {f,shellNew,webNew}=UPD;
- openModal(`<h3>يتوفر تحديث جديد</h3><div class="small muted">الإصدار ${esc(f.version||'')} · بناء ${num(f.web)} · ${esc(String(f.date||'').slice(0,10))}</div>
- ${f.notes?`<div class="hint info" style="margin-top:10px;white-space:pre-line">${esc(f.notes)}</div>`:''}
+ openModal(`<h3>يتوفر تحديث جديد</h3><div class="small muted">الإصدار ${esc(f.version||'')} · ${IS_EN?'Build':'بناء'} ${num(f.web)} · ${esc(String(f.date||'').slice(0,10))}</div>
+ ${f.notes?`<div data-noi18n class="hint info" style="margin-top:10px;white-space:pre-line">${esc(f.notes)}</div>`:''}
  ${webNew&&!shellNew?`<p class="small">تحديث سريع للواجهة والمزايا (نحو 1 ميغابايت). يُطبَّق فوراً دون إعادة تثبيت، وتبقى بياناتك كما هي.</p><div class="btns"><button class="btn pri" data-act="updWeb">تحديث الآن</button><button class="btn" data-act="close">لاحقاً</button></div>`:''}
  ${shellNew?`<p class="small">${PLAT==='desktop'?'هذا التحديث يشمل البرنامج نفسه، فسيُنزَّل المثبّت ويُشغَّل تلقائياً، وتبقى بياناتك محفوظة.':'هذا التحديث يشمل التطبيق نفسه. نزّل الملف وثبّته فوق النسخة الحالية، وتبقى بياناتك محفوظة.'}</p>
   <div id="updProg" class="small" style="color:var(--pri)"></div><div class="btns">${PLAT==='desktop'?'<button class="btn pri" data-act="updShell">تنزيل وتثبيت التحديث</button>':`<a class="btn pri" href="${esc(f.android?.url||'#')}" target="_blank" rel="noopener">تنزيل التطبيق الجديد</a>`}${webNew?'<button class="btn" data-act="updWeb">تحديث الواجهة فقط الآن</button>':''}<button class="btn" data-act="close">لاحقاً</button></div>`:''}`)}

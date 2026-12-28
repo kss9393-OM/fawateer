@@ -1,0 +1,376 @@
+{0} أصل	{0} asset
+{0} أضف أول فاتورة	{0} Add your first invoice
+{0} أضف حسابك البنكي	{0} Add your bank account
+{0} أعلى {1}	{0} highest {1}
+{0} أقساط خلال 60 يوماً	{0} instalments within 60 days
+{0} أقساط متأخرة	{0} overdue instalments
+{0} أيام بعد الاستحقاق	{0} days after due date
+{0} إدخال سريع	{0} Quick entry
+{0} إشعاري عندما يضيف عضو مصروفاً	{0} Notify me when a member adds an expense
+{0} إضافة	{0} Add
+{0} إضافة البيانات	{0} Add details
+{0} إضافة للفواتير الشهرية	{0} Add to monthly bills
+{0} إعادة الفحص	{0} Check again
+{0} إلى {1}	{0} to {1}
+{0} إنشاء مصروف البيت	{0} Create household expenses
+{0} اعتماد	{0} Approve
+{0} الأقساط الدراسية القادمة	{0} Upcoming school instalments
+{0} الإفراج عن الضمان	{0} Release retention
+{0} التزام	{0} commitment
+{0} الربحية	{0} Profitability
+{0} الصلاحيات	{0} Permissions
+{0} الصيانة الدورية	{0} Periodic maintenance
+{0} الصيانة والتطوير	{0} Maintenance & development
+{0} العام التالي	{0} Next year
+{0} الفواتير الشهرية	{0} Monthly bills
+{0} المطلوب	{0} Required
+{0} الميزانية والإعدادات	{0} Budget & settings
+{0} النقد	{0} Cash
+{0} الوحدات والتعديل	{0} Units & edit
+{0} بالصوت	{0} By voice
+{0} بانتظار الاعتماد	{0} awaiting approval
+{0} بانتظار المزامنة	{0} awaiting sync
+{0} بقيمة {1}	{0} worth {1}
+{0} بند جديد	{0} New item
+{0} بند فرعي	{0} Sub-item
+{0} بيانات الأرض والملكية	{0} Land & ownership details
+{0} بيانات العقار	{0} Property details
+{0} تحويل	{0} Transfer
+{0} تحويل بين الحسابات	{0} Transfer between accounts
+{0} تذكير مجدول	{0} Scheduled reminder
+{0} تذكير مجدول{1}	{0} Scheduled reminder{1}
+{0} تسجيل الخروج	{0} Sign out
+{0} تسجيل تطوير	{0} Record development
+{0} تسجيل دفع	{0} Record payment
+{0} تسجيل دفعة	{0} Record payment
+{0} تسجيل دفعة إيجار	{0} Record rent payment
+{0} تسجيل دفعة سداد	{0} Record repayment
+{0} تسجيل دفعة للمقاول	{0} Record a contractor payment
+{0} تسجيل دين للغير	{0} Record a debt you owe
+{0} تسجيل صيانة	{0} Record maintenance
+{0} تسليم الأعمال	{0} Works handover
+{0} تسوية الرصيد	{0} Balance adjustment
+{0} تصوير	{0} Take photo
+{0} تعبئة	{0} Top up
+{0} تعديل	{0} Edit
+{0} تعديل غير منسوخ	{0} change not backed up
+{0} تعيين {1} عملية مطابقة لهذا الحساب	{0} Assign {1} matched transactions to this account
+{0} تعيين تلقائي حسب طريقة الدفع	{0} Auto assign by payment method
+{0} تغيير بانتظار الرفع	{0} change(s) awaiting upload
+{0} تغيير بانتظار المزامنة	{0} change(s) awaiting sync
+{0} تغيير محفوظ على الجهاز	{0} change(s) saved on the device
+{0} تغيير محفوظ على الجهاز بانتظار الرفع	{0} change(s) saved on the device awaiting upload
+{0} تغيير وصلت، و{1} صورة	{0} change(s) arrived, and {1} photo(s)
+{0} تفعيل الدخول بالبصمة أو الوجه	{0} Enable fingerprint or face sign-in
+{0} تقرير	{0} Report
+{0} تقرير الإشغال	{0} Occupancy report
+{0} تم الدفع	{0} Paid
+{0} تنبيهات أخرى	{0} other alerts
+{0} توزيع القيمة على الأقساط	{0} Spread the value over instalments
+{0} جديد و{1} محدَّث{2}	{0} new and {1} updated{2}
+{0} جديد، {1} محدَّث، {2} حذف	{0} new, {1} updated, {2} deleted
+{0} جديد، {1} محدَّث، {2} حذف، {3} صورة	{0} new, {1} updated, {2} deleted, {3} photo(s)
+{0} جهة جديدة	{0} New party
+{0} حذف	{0} Delete
+{0} حركة منذ {1}	{0} transaction(s) since {1}
+{0} حساب	{0} account(s)
+{0} حساب بنكي	{0} Bank account
+{0} حفظ النسب	{0} Save percentages
+{0} خطة صيانة	{0} Maintenance plan
+{0} دخل	{0} Income
+{0} دخل آخر	{0} Other income
+{0} دفعة إيجار تجاري	{0} Commercial rent payment
+{0} دفعة ضمن	{0} payment under
+{0} دفعت للمقاول	{0} you paid the contractor
+{0} دين جديد	{0} New debt
+{0} دين مستحق أو متأخر	{0} debt(s) due or overdue
+{0} ربط مشروع	{0} Link project
+{0} رسوم دراسية جديدة	{0} New school fees
+{0} سجل	{0} record(s)
+{0} سجل التعديلات	{0} Change log
+{0} سجل مفتوح	{0} open record(s)
+{0} سجل، والمتبقي لدى الغير {1}	{0} record(s), with {1} held by others
+{0} شاغرة	{0} vacant
+{0} شهراً	{0} months
+{0} شهرياً	{0} monthly
+{0} شيك	{0} cheque(s)
+{0} شيك {1}	{0} cheque(s) {1}
+{0} شيك قيد التحصيل أو الصرف	{0} cheque(s) pending collection or cashing
+{0} شيك لم يُحصَّل{1}	{0} uncollected cheque(s){1}
+{0} شيك وارد	{0} received cheque(s)
+{0} شيك{1}	{0} cheque(s){1}
+{0} صفحة العُهدة	{0} Custody page
+{0} صورة	{0} photo(s)
+{0} صورة الشيك	{0} Cheque photo
+{0} صورة الفاتورة أو الإيصال	{0} Invoice or receipt photo
+{0} صورة{1}	{0} photo(s){1}
+{0} ضمان يقترب من الانتهاء	{0} warranty ending soon
+{0} طباعة / حفظ	{0} Print / save
+{0} عرض باركود دخول لجهاز آخر	{0} Show a sign-in QR code for another device
+{0} عقار جديد	{0} New property
+{0} عقد	{0} contract(s)
+{0} عقد إيجار جديد	{0} New lease
+{0} عقد بلا تاريخ نهاية مسجل	{0} lease(s) with no recorded end date
+{0} عقد ساري	{0} active contract(s)
+{0} عقد مقاول	{0} Contractor contract
+{0} عملية منذ إنشاء الحسابات بلا حساب محدد، فلا تدخل في الأرصدة	{0} transaction(s) since accounts were created with no account set, so they aren't in the balances
+{0} عنصر قابل للاستعادة خلال 30 يوماً	{0} item(s) restorable within 30 days
+{0} عُهدة جديدة	{0} New custody
+{0} فاتورة	{0} invoice(s)
+{0} فاتورة (بيانات فقط)	{0} invoice(s) (data only)
+{0} فاتورة بانتظار اعتمادك	{0} invoice(s) awaiting your approval
+{0} فاتورة تحتاج مراجعة	{0} invoice(s) need review
+{0} فاتورة جديدة	{0} New invoice
+{0} فاتورة شهرية	{0} monthly bill(s)
+{0} فاتورة شهرية غير مدفوعة	{0} unpaid monthly bill(s)
+{0} فاتورة عُهدة بانتظار اعتمادك	{0} custody invoice(s) awaiting your approval
+{0} فاتورة مخصومة	{0} invoice(s) deducted
+{0} فاتورة مخصومة من هذه العُهدة	{0} invoice(s) deducted from this custody
+{0} فاتورة مرتبطة بهذا البند	{0} invoice(s) linked to this item
+{0} فاتورة مرتبطة بهذا المشروع. انقلها أو احذفها أولاً	{0} invoice(s) linked to this project. Move or delete them first
+{0} فاتورة{1}	{0} invoice(s){1}
+{0} فاتورة، {1} دين، {2} صورة	{0} invoice(s), {1} debt(s), {2} photo(s)
+{0} فاتورة، {1} دين، {2} صورة فاتورة	{0} invoice(s), {1} debt(s), {2} invoice photo(s)
+{0} فاتورة، {1} دين، {2} صورة{3}	{0} invoice(s), {1} debt(s), {2} photo(s){3}
+{0} فاتورة، {1} مشروع، {2} سجل دين. البيانات محفوظة في متصفح هذا الجهاز فقط، فاحرص على تصدير نسخة احتياطية بانتظام	{0} invoice(s), {1} project(s), {2} debt record(s). Data is saved in this device's browser only, so be sure to export a backup regularly
+{0} فتح المجلد	{0} Open folder
+{0} فترة الصيانة	{0} Maintenance period
+{0} فلاتر	{0} filters
+{0} في {1} مؤجرة حالياً لـ	{0} in {1} currently let to
+{0} كشف حساب	{0} Account statement
+{0} لديك عقود إيجار لعقارات غير مسجلة	{0} You have leases for unregistered properties
+{0} م	{0} m
+{0} مؤجرة	{0} let
+{0} مؤجرة من {1} وحدة	{0} let out of {1} units
+{0} مؤجرة{1}{2}	{0} let{1}{2}
+{0} ما رصيدك النقدي الحالي؟	{0} What's your current cash balance?
+{0} ماذا لو؟	{0} What if?
+{0} متأخر	{0} overdue
+{0} متأخرة	{0} overdue
+{0} مدفوعة	{0} paid
+{0} مدفوعة من {1}{2}	{0} paid of {1}{2}
+{0} مدين	{0} debtor(s)
+{0} مرحلة	{0} stage(s)
+{0} مرفوضة، راجعها	{0} rejected, review them
+{0} مزامنة الآن	{0} Sync now
+{0} مستأجر	{0} tenant(s)
+{0} مستخدم	{0} user(s)
+{0} مشاريع التطوير المرتبطة	{0} Linked development projects
+{0} مشروع تطوير على	{0} Development project on
+{0} مشروع جديد	{0} New project
+{0} مشروع{1}{2}	{0} project(s){1}{2}
+{0} مصروف	{0} expense(s)
+{0} مصروف جديد	{0} New expense
+{0} مطابقة كشف البنك	{0} Bank statement reconciliation
+{0} مقابل معدل {1}{2}{3}	{0} vs adjusted {1}{2}{3}
+{0} من {1}	{0} of {1}
+{0} من {1} {2}	{0} of {1} {2}
+{0} من {1} بمبلغ {2}{3}	{0} of {1} for {2}{3}
+{0} من {1} متاحة	{0} of {1} available
+{0} من {1} مقابل {2} من {3} في الشراء السابق	{0} of {1} vs {2} of {3} in the previous purchase
+{0} من حساب	{0} From account
+{0} من صورة	{0} From a photo
+{0} منها بلا حساب، تُعيَّن لهذا الحساب	{0} of them without an account, assigned to this account
+{0} مهام الشراء{1}	{0} Purchase tasks{1}
+{0} مهام شراء جديدة	{0} new purchase tasks
+{0} مهام مطلوبة منك	{0} Tasks for you
+{0} مهمة	{0} task(s)
+{0} مهمة جديدة	{0} New task
+{0} مهمة شراء مفتوحة	{0} open purchase task(s)
+{0} نسخ الآن	{0} Back up now
+{0} نسخ التقرير	{0} Copy report
+{0} هذا الربع	{0} This quarter
+{0} وحدة	{0} unit(s)
+{0} وحدة شاغرة منذ أكثر من شهر في {1}	{0} unit(s) vacant for more than a month in {1}
+{0} يتوفر تحديث جديد للبرنامج (بناء {1}	{0} A new app update is available (build {1}
+{0} يحتاج انتباهك	{0} Needs your attention
+{0} يوم	{0} days
+{0} يوم متبقٍ	{0} day(s) left
+{0}، {1}	{0}, {1}
+{0}، فالتعديل والحذف غير متاحين	{0}, so editing and deleting are not available
+{0}تاريخ الشيك	{0}Cheque date
+؟ {0}	? {0}
+؟{0}	?{0}
+آخر تعديل {0}	Last modified {0}
+آخر سعر {0}{1} من {2}	Last price {0}{1} from {2}
+آخر مزامنة {0}	Last sync {0}
+آخر مزامنة {0}{1}	Last sync {0}{1}
+آخر نسخة احتياطية قبل {0} يوماً	Last backup {0} days ago
+آخر نسخة قبل {0} يوم	Last backup {0} days ago
+أطولها شغوراً {0} يوم	Longest vacant {0} days
+أقدم تأخير {0} يوم	Oldest overdue {0} days
+أقل سعر {0} من {1}	Lowest price {0} from {1}
+أنشأه {0}	Created by {0}
+أودِع شيك {0}	Deposit cheque {0}
+أُضيفت {0} فواتير شهرية مستحقة	{0} due monthly bills added
+أُنشئ {0} شيك	{0} cheque(s) created
+أُنشئ {0} عقار و{1} وحدة	{0} property(ies) and {1} unit(s) created
+أُنشئ في {0}	Created on {0}
+أُنشئت {0}{1}	Created {0}{1}
+إضافة {0} حركة من الكشف إلى البرنامج؟ المصروفات تُضاف كفواتير «تحتاج مراجعة» لتصنيفها لاحقاً	Add {0} statement transaction(s) to the app? Expenses are added as “Needs review” invoices to categorise later
+إلى تاريخ {0}	To date {0}
+إيجار {0}	Rent {0}
+استهلاك الميزانيات {0}	Budget consumption {0}
+افحص أعمال {0} قبل الإفراج عن الضمان	Inspect {0}'s work before releasing the retention
+الأساسي{0}	Principal{0}
+الإجمالي {0}	Total {0}
+الإجمالي {0}{1}{2}	Total {0}{1}{2}
+الإصدار {0}	Version {0}
+الإفراج {0}	Release {0}
+الإنجاز {0}	Progress {0}
+الإنجاز الميداني {0}	Field progress {0}
+الاستحقاق التالي {0}{1}	Next due {0}{1}
+الاستحقاق القادم {0}	Upcoming due {0}
+البند: صُرف {0} من {1}	Item: spent {0} of {1}
+البيانات محفوظة داخل {0} ولا تُحذف تلقائياً، إلا عند إزالة {1}{2}	Data is stored inside {0} and isn't deleted automatically, except when removing {1}{2}
+التزامات {0}	Commitments {0}
+التفاصيل الشهرية{0}	Monthly details{0}
+التقدير {0}	Estimate {0}
+السلام عليكم {0}،	Hello {0},
+الفترة حتى {0} مقفلة	Period until {0} is locked
+القسط {0}	Instalment {0}
+القسط {0} {1}	Instalment {0} {1}
+القسط القادم {0}	Next instalment {0}
+الكمية المشتراة فعلاً{0}	Quantity actually bought{0}
+المتبقي {0}	Remaining {0}
+المتبقي في العُهدة {0}	Remaining in custody {0}
+المتبقي هذا الشهر من {0}	Remaining this month of {0}
+المتوسط {0}	Average {0}
+المتوسط الشهري {0}	Monthly average {0}
+المحجوز {0}	Retained {0}
+المدفوع {0}	Paid {0}
+المستخدم {0} من {1}	Required {0} of {1}
+المشترى {0} {1}{2}	Bought {0} {1}{2}
+المصروف {0}	Spent {0}
+المصروف {0}{1}	Spent {0}{1}
+المطلوب {0} {1}	Required {0} {1}
+المنفذ {0}	Done by {0}
+الموزّع {0} من {1}	Allocated {0} of {1}
+الميزانية {0}	Budget {0}
+المُسلَّم {0}	Handed over {0}
+النقد المتبقي في {0}	Cash remaining in {0}
+انتهى {0}	Ended {0}
+بإجمالي {0}	totalling {0}
+باقي {0}	Remaining {0}
+بتاريخ {0}	on {0}
+بدل {0}	instead of {0}
+بعد {0} أيام	in {0} days
+بعد {0} يوم	in {0} days
+بمبلغ {0}	for {0}
+بناء {0}	Build {0}
+بناء {0}{1}	Build {0}{1}
+بناء الواجهة {0}	Interface build {0}
+بند {0}	Item {0}
+بهذه الدفعة يصبح المدفوع للمقاول {0}	With this payment, the total paid to the contractor becomes {0}
+تاريخه {0}	Dated {0}
+تجاوز {0}	Over {0}
+تجاوز بمقدار {0}	Over by {0}
+تسجيل الشيك رقم {0}	Record cheque no. {0}
+تشغيل وخدمات {0}	Operating & services {0}
+تطوير وتحسين {0}	Development & improvement {0}
+تظهر المهمة في هاتف {0} مع إشعار، وعند تنفيذها تصلك فاتورتها للاعتماد على المشروع والبند المحددين هنا	The task appears on {0}'s phone with a notification, and when it's done its invoice comes to you for approval on the project and item set here
+تعديلاً منذ آخر نسخة احتياطية كاملة{0}	changes since the last full backup{0}
+تم التحديث إلى بناء {0}	Updated to build {0}
+تم تسجيل دفعة {0}	Payment of {0} recorded
+تمت المزامنة، ووصل {0} تغيير	Synced, and {0} change(s) received
+تمت تعبئة {0}	Topped up {0}
+تملك {0}	You own {0}
+تنتهي فترة الصيانة {0}	Maintenance period ends {0}
+تنتهي فترة الصيانة لـ{0} بعد أسبوع. افحص العيوب قبل الإفراج عن {1}	The maintenance period for {0} ends in a week. Inspect for defects before releasing {1}
+تنزيل الصور {0}	Downloading photos {0}
+جارٍ التنزيل {0}	Downloading {0}
+حُذف {0}	{0} deleted
+دفعة سداد{0}	Repayment{0}
+دفعت مقدماً للمقاول {0}	You paid the contractor in advance {0}
+دُفعت {0} من {1}{2}{3}	Paid {0} of {1}{2}{3}
+ربط مشروع بـ {0}	Link a project to {0}
+رصيد إضافي {0}	Extra balance {0}
+رصيد افتتاحي {0} في {1}	Opening balance {0} on {1}
+رصيد الكشف في {0}	Statement balance on {0}
+رفع التغييرات {0}	Uploading changes {0}
+رفع الصور {0}	Uploading photos {0}
+رقم {0}	No. {0}
+رقم {0}{1}	No. {0}{1}
+رُبط {0}	{0} linked
+رُفض {0} تعديل خارج الصلاحيات، وأُعيدت البيانات كما في السحابة	{0} change(s) outside permissions were rejected, and the data was restored as in the cloud
+زمن الاستجابة {0} ملّي ثانية	Response time {0} ms
+سعر {0} ارتفع {1}	Price of {0} rose {1}
+سعر صرف {0}	Exchange rate {0}
+سيُنقل {0} عنصر إلى سلة المحذوفات لأنه حُذف في الجهاز الآخر	{0} item(s) will be moved to the trash because they were deleted on the other device
+سُجّل {0} على {1}	{0} recorded on {1}
+سُجّل {0} وأُرسل للاعتماد	{0} recorded and sent for approval
+سُجّلت {0} مدفوعة	{0} recorded as paid
+شيك {0}	Cheque {0}
+شيك {0}{1}	Cheque {0}{1}
+شيك رقم {0}{1}	Cheque no. {0}{1}
+شيك صادر لـ{0} {1}	Cheque issued to {0} {1}
+صالح لمدة {0}	Valid for {0}
+صلاحيات {0}	{0}'s permissions
+صيانة {0}	Maintenance {0}
+صُرف {0} من {1}	Spent {0} of {1}
+ضرائب {0}	Taxes {0}
+عجز من {0}	Shortfall from {0}
+عقد {0}	Contract {0}
+عقد المقاول {0}	Contractor contract {0}
+عليك {0}	You owe {0}
+عن نفس الفترة من {0}	vs the same period of {0}
+عند الإشغال الكامل {0}	At full occupancy {0}
+عُيّنت {0} عملية	{0} transaction(s) assigned
+عُيّنت {0} عملية للحساب	{0} transaction(s) assigned to the account
+فات {0} يوم	{0} days late
+فاتورة {0}{1}{2}	Invoice {0}{1}{2}
+فاتورتان بنفس المبلغ {0} في {1} و {2}	Two invoices with the same amount {0} on {1} and {2}
+فاقد شهري {0}	Monthly loss {0}
+فرق {0}	Difference {0}
+فواتير {0}	Invoices {0}
+في البرنامج {0}	In the app {0}
+قسط {0}	Instalment {0}
+قيد {0} {1}	Entry {0} {1}
+قُفلت الفترة حتى {0}	Period locked until {0}
+كاملاً بالصور وعارض الكمبيوتر في {0}، ويحتفظ بآخر النسخ ويحذف الأقدم. هذه النسخة مستقلة عن السحابة، فتحميك إن تعطّل الحساب أو حُذفت بيانات بالخطأ	complete with photos and the computer viewer in {0}, keeping the latest backups and deleting older ones. This backup is independent of the cloud, so it protects you if the account fails or data is deleted by mistake
+كل {0} {1}	Every {0} {1}
+كلمة المرور {0}	Password {0}
+لإدخال جهاز آخر بحسابك دون كتابة كلمة المرور: اعرض باركود الدخول هنا وامسحه من الهاتف{0}	To sign in another device with your account without typing the password: show the sign-in QR code here and scan it from the phone{0}
+لا توجد رسوم دراسية {0}	No school fees {0}
+لا يمكن حذف عقار عليه {0} عقد ساري. أنهِ العقود أولاً	Can't delete a property with {0} active lease(s). End the leases first
+مؤجرة لـ {0}	Let to {0}
+متأخر {0} يوم	{0} days late
+متأخر {0} يوماً	{0} days late
+متأخرات {0}	Arrears {0}
+متأخرات {0} منذ {1} يوم	Arrears of {0} for {1} days
+متأخرة {0} يوم	{0} days overdue
+متاحة{0}	Available{0}
+متبقٍ {0} يوماً	{0} days left
+مجموع الأقساط {0} لا يساوي قيمة الدراسة {1}	The instalments total {0} doesn't equal the tuition amount {1}
+مجموع الأوزان {0}	Total of weights {0}
+مجموع البنود {0} {1}{2} {3}	Total of items {0} {1}{2} {3}
+محصّل هذا الشهر من {0} متوقع{1}	Collected this month of {0} expected{1}
+مدفوع مقدماً {0}	Prepaid {0}
+مرحباً {0}	Hello {0}
+مرحباً {0}، دخلت عبر الهاتف	Hello {0}, signed in via phone
+مسدد حتى فترة {0}	Paid up to period {0}
+معتمدة{0}	Approved{0}
+من {0}	from {0}
+من {0} إلى {1}	From {0} to {1}
+من {0} عند الإشغال الكامل	of {0} at full occupancy
+من {0} مستحق حتى اليوم	of {0} due up to today
+من العقد والإنجاز {0}	of the contract and progress {0}
+من تاريخ {0}	From date {0}
+منتهٍ منذ {0} يوماً	Expired {0} days ago
+منذ {0}	since {0}
+منذ {0} يوماً	{0} days ago
+منه {0} في {1}	of which {0} in {1}
+نسبة إنجاز {0}	Progress {0}
+نسبة الصرف {0}	Spending rate {0}
+نسخ {0}	Copy {0}
+هذا السيناريو يُدخلك في عجز ابتداءً من {0}	This scenario puts you in a shortfall from {0}
+واجهة بناء {0}	Interface build {0}
+وقيمته بعد خصم محجوز الضمان {0}	and its value after the retention {0}
+يتوفر تحديث (بناء {0}	Update available (build {0}
+يستحق خلال {0} يوماً	Due within {0} days
+ينتهي عقد {0}	Lease ends: {0}
+ينتهي في {0}	Ends on {0}
+يوجد إصدار أحدث من التطبيق في الكمبيوتر (بناء {0}، والحالي {1}	A newer app version is on the computer (build {0}, current {1}
+يُحذف نهائياً بعد {0} يوماً	Deleted permanently after {0} days
+المستخدم: {0} {1} من {2} {3} متاحة	Used: {0} {1} of {2} {3} available
+فواتيري {0}	Fawateeri {0}
